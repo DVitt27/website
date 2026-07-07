@@ -15,7 +15,6 @@ The result is a fast, reliable, HTTPS-secured web app that:
 - ✅ Bypasses SharePoint's HTML/JS file scanning restrictions
 - ✅ Is fully version-controlled via Git
 - ✅ Automatically redeploys on every push
-- ✅ Costs $0 on the Azure Free tier for basic use
 
 ---
 
@@ -23,7 +22,7 @@ The result is a fast, reliable, HTTPS-secured web app that:
 
 ```text
 ┌──────────────────────────────────────────────┐
-│  Author                          │
+│  Author                                      │
 │  Edits HTML in VS Code                       │
 └──────────────────────────────────────────────┘
                      ↓
