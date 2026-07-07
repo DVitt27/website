@@ -23,7 +23,7 @@ The result is a fast, reliable, HTTPS-secured web app that:
 
 ```text
 ┌──────────────────────────────────────────────┐
-│  Developer / Author                          │
+│  Author                          │
 │  Edits HTML in VS Code                       │
 └──────────────────────────────────────────────┘
                      ↓
