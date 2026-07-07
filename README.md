@@ -1,5 +1,3 @@
-# website
-
 # Web Forms Hosting Platform
 
 A lightweight, secure hosting solution for browser-based HTML web forms and internal tools.  
