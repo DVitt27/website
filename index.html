@@ -852,9 +852,9 @@
         <!-- 6.2 Change in Process -->
         <div class="card">
           <div class="card-title"><span class="dot"></span>6.2 CHANGE IN PROCESS</div>
-          <div style="padding:12px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; font-size:12px; line-height:1.6; color:var(--text-dim);">
-            <strong style="color:var(--text);">Auto-emitted on export.</strong> The exported .docx will contain a yellow-highlighted placeholder line — <em>"[PM: List CCNs in process here as bulleted items.]"</em> — that you replace with actual CCN bullets in Word post-export.
-          </div>
+          <p style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">List the CCNs / changes currently in process. Each becomes a bullet in the export. Leave empty to emit a yellow placeholder you fill in Word.</p>
+          <div id="s6_2-inprocess-container"></div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addSection6InProcess()" style="margin-top:10px;">+ Add Item</button>
         </div>
 
         <!-- 6.3 Anticipated Changes -->
@@ -1560,7 +1560,7 @@ function build31Table(data) {
     for (const t of (area.tasks || [])) pushTaskRow31(t);
     for (const sg of (area.subgroups || [])) {
       rows.push([xmlTableCell(sg.name, 9360,
-        { shading: 'E2E5E7', bold: true, align: 'left', gridSpan: 3 })]);
+        { shading: 'D9D9D9', bold: true, align: 'left', gridSpan: 3 })]);
       rowMeta.push({ areaBand: true });
       for (const t of (sg.tasks || [])) pushTaskRow31(t);
     }
@@ -1646,33 +1646,37 @@ function build32Body(data) {
 }
 
 function build33Body(data) {
-  // data.upcomingAreas: [{name, tasks:[{name, upcomingPct}]}]
+  // data.upcomingAreas: [{name, tasks:[{name, upcomingPct}], subgroups:[...]}]
   const rows = [];
   const rowMeta = [];  // v1.2.6: pagination metadata
-  rows.push([xmlTableCell('Planned Work (' + data.nextMonth + ' ' + data.year + ')', 9360,
-    { shading: '0032A0', bold: true, align: 'center', fontColor: 'FFFFFF' })]);
+  // Round 64: 3.3 now uses the same two-column layout as 3.1 (Task | % Work Planned)
+  rows.push([
+    xmlTableCell('Task Name (' + data.nextMonth + ' ' + data.year + ')', 7380,
+      { shading: '0032A0', bold: true, align: 'center', fontColor: 'FFFFFF' }),
+    xmlTableCell('% Work Planned', 1980,
+      { shading: '0032A0', bold: true, align: 'center', fontColor: 'FFFFFF' }),
+  ]);
   rowMeta.push({ header: true });
+  const pushUpTask = (t) => {
+    rows.push([
+      xmlTableCell(t.name, 7380, {}),
+      xmlTableCell((t.upcomingPct || 0) + '%', 1980, { align: 'center' }),
+    ]);
+    rowMeta.push({});
+  };
   for (const area of (data.upcomingAreas || [])) {
     rows.push([xmlTableCell(area.name, 9360,
-      { shading: 'C7CCCD', bold: true, align: 'center' })]);
+      { shading: 'C7CCCD', bold: true, align: 'center', gridSpan: 2 })]);
     rowMeta.push({ areaBand: true });
-    for (const t of (area.tasks || [])) {
-      rows.push([xmlTableCell(t.name + ' - ' + (t.upcomingPct || 0) + '%', 9360,
-        { align: 'center' })]);
-      rowMeta.push({});
-    }
+    for (const t of (area.tasks || [])) pushUpTask(t);
     for (const sg of (area.subgroups || [])) {
       rows.push([xmlTableCell(sg.name, 9360,
-        { shading: 'E2E5E7', bold: true, align: 'left' })]);
+        { shading: 'D9D9D9', bold: true, align: 'left', gridSpan: 2 })]);
       rowMeta.push({ areaBand: true });
-      for (const t of (sg.tasks || [])) {
-        rows.push([xmlTableCell(t.name + ' - ' + (t.upcomingPct || 0) + '%', 9360,
-          { align: 'center' })]);
-        rowMeta.push({});
-      }
+      for (const t of (sg.tasks || [])) pushUpTask(t);
     }
   }
-  return xmlTable(rows, [9360], 9360, rowMeta) + xmlPara('');
+  return xmlTable(rows, [7380, 1980], 9360, rowMeta) + xmlPara('');
 }
 
 // ============================================================
@@ -3617,6 +3621,18 @@ function __ensureSection5State() {
     if (typeof state.section5.s5_3_counts[r.key] !== 'string') state.section5.s5_3_counts[r.key] = '0';
   }
 }
+// Round 65: Total Shop Drawing Count auto-sums the six status rows (excludes TOTAL + Avg turnaround).
+function __sec5TotalCount(counts) {
+  counts = counts || {};
+  const keys = ['REVIEWED','WAITING_ON_TRADE_ON_TIME','WAITING_ON_TRADE_OVERDUE','WAITING_ON_CONSULTANT_ON_TIME','WAITING_ON_CONSULTANT_OVERDUE','REVISE_AND_RESUBMIT'];
+  let sum = 0;
+  keys.forEach(k => { const n = parseInt(counts[k]); if (!isNaN(n)) sum += n; });
+  return sum;
+}
+function __sec5RefreshTotal() {
+  const cell = document.getElementById('s5_3-total-cell');
+  if (cell && state.section5 && state.section5.s5_3_counts) cell.textContent = __sec5TotalCount(state.section5.s5_3_counts);
+}
 
 // Shaftesbury v1.0.0 round 11: number-to-words helper for RFI prose
 // Matches WCAR style ("ten (10) RFIs submitted, nine (9) of them has been closed, two (2) outstanding")
@@ -3695,7 +3711,8 @@ function __buildSection5TSV(s5, settings) {
   parts.push('Status\tCount');
   const counts = (s5.s5_3_counts && typeof s5.s5_3_counts === 'object') ? s5.s5_3_counts : {};
   for (const r of __SECTION5_STATUS_ROWS) {
-    const v = (counts[r.key] || '0').toString();
+    let v = (counts[r.key] || '0').toString();
+    if (r.key === 'TOTAL') v = String(__sec5TotalCount(counts));
     parts.push(r.label + '\t' + v);
   }
   parts.push('The full submittal log is distributed at the project team biweekly meetings and can be made available upon request.');
@@ -3869,10 +3886,16 @@ function renderSection5Counts() {
     const val = state.section5.s5_3_counts[row.key] || '0';
     const sw = swatch[row.key];
     const labelStyle = 'padding:6px 10px; border:1px solid var(--border); color:' + (sw === 'transparent' ? 'var(--text)' : '#1a1d27') + '; background:' + (sw === 'transparent' ? 'var(--surface2)' : sw) + '; font-weight:' + (boldRows.has(row.key) ? '700' : '500') + ';';
-    tr.innerHTML =
-      '<td style="' + labelStyle + '">' + row.label + '</td>' +
-      '<td style="padding:6px; border:1px solid var(--border);"><input type="text" value="' + val + '" style="' + inputStyle + '" ' +
-        'oninput="state.section5.s5_3_counts[\'' + row.key + '\'] = this.value; saveState();"></td>';
+    if (row.key === 'TOTAL') {
+      tr.innerHTML =
+        '<td style="' + labelStyle + '">' + row.label + '</td>' +
+        '<td id="s5_3-total-cell" style="padding:6px 8px; border:1px solid var(--border); text-align:right; font-weight:700;">' + __sec5TotalCount(state.section5.s5_3_counts) + '</td>';
+    } else {
+      tr.innerHTML =
+        '<td style="' + labelStyle + '">' + row.label + '</td>' +
+        '<td style="padding:6px; border:1px solid var(--border);"><input type="text" value="' + val + '" style="' + inputStyle + '" ' +
+          'oninput="state.section5.s5_3_counts[\'' + row.key + '\'] = this.value; saveState(); __sec5RefreshTotal();"></td>';
+    }
     tb.appendChild(tr);
   });
 }
@@ -3932,7 +3955,7 @@ function __sec6ParseInt(s) {
 const __SECTION6_CO_ROWS = [
   { key: 'waitingOnTrades', label: 'Waiting on Trades Pricing',           shade: 'FABEBF' },
   { key: 'quoteSubmitted',  label: 'Quote Submitted (Pending Approval)',  shade: 'FFFF99' },
-  { key: 'approvedRfcs',    label: 'Approved RFCs',                       shade: '92D050' }
+  { key: 'approvedRfcs',    label: 'Approved Changes',                       shade: '92D050' }
 ];
 
 function __defaultSection6State() {
@@ -3940,6 +3963,7 @@ function __defaultSection6State() {
   for (const r of __SECTION6_CO_ROWS) co[r.key] = { total: '', value: '', additionalDays: '' };
   return {
     s6_1_changeOrderLog: co,
+    s6_2_inProcess: [],
     s6_3_anticipated: [],
     s6_4_allowances: [],
     s6_5_hasContingency: false
@@ -3956,6 +3980,7 @@ function __ensureSection6State() {
       state.section6.s6_1_changeOrderLog[r.key] = { total: '', value: '', additionalDays: '' };
     }
   }
+  if (!Array.isArray(state.section6.s6_2_inProcess)) state.section6.s6_2_inProcess = [];
   if (!Array.isArray(state.section6.s6_3_anticipated)) state.section6.s6_3_anticipated = [];
   if (!Array.isArray(state.section6.s6_4_allowances)) state.section6.s6_4_allowances = [];
   if (typeof state.section6.s6_5_hasContingency !== 'boolean') state.section6.s6_5_hasContingency = false;
@@ -3984,7 +4009,13 @@ function __buildSection6TSV(s6) {
 
   // ===== 6.2 Change in Process =====
   parts.push('6.2\tChange in Process');
-  parts.push('bh:[PM: List CCNs in process here as bulleted items after export.]');
+  const inproc = Array.isArray(s6.s6_2_inProcess) ? s6.s6_2_inProcess : [];
+  const nonEmptyInproc = inproc.map(x => x && (x.description || '').trim()).filter(Boolean);
+  if (nonEmptyInproc.length === 0) {
+    parts.push('bh:[PM: List CCNs in process here as bulleted items after export.]');
+  } else {
+    for (const d of nonEmptyInproc) parts.push('• ' + d);
+  }
 
   // ===== 6.3 Anticipated Changes =====
   parts.push('6.3\tAnticipated Changes');
@@ -4089,6 +4120,46 @@ function __updateSection61TotalRow() {
     '<td style="' + cellVal + '">' + d + '</td>';
 }
 
+// --- 6.2 Change in Process (Round 64: interactive list, mirrors 6.3) ---
+function renderSection6InProcess() {
+  __ensureSection6State();
+  const c = document.getElementById('s6_2-inprocess-container');
+  if (!c) return;
+  c.innerHTML = '';
+  if (state.section6.s6_2_inProcess.length === 0) {
+    c.innerHTML = '<p style="font-size:12px; color:var(--text-muted); font-style:italic;">No items yet. Click "+ Add Item" to add a change in process.</p>';
+    return;
+  }
+  state.section6.s6_2_inProcess.forEach((it, idx) => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;';
+    const txtId = 's6_2-item-' + idx;
+    const txtVal = (it.description || '').replace(/</g, '&lt;');
+    wrap.innerHTML =
+      '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>' +
+      '<textarea id="' + txtId + '" rows="2" placeholder="Describe a change in process (e.g. CCN 031 - East Sidewalk)..." style="flex:1;" ' +
+        'oninput="state.section6.s6_2_inProcess[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>' +
+      '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; font-size:11px;" ' +
+        'onclick="openCopilotHelp(\'' + txtId + '\', \'6.2 Change in process\', \'Write 1 short sentence describing a change currently in process. Bockstael voice, terse.\')">' +
+        '🤖' +
+      '</button>' +
+      '<button type="button" onclick="deleteSection6InProcess(' + idx + ')" ' +
+        'style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>';
+    c.appendChild(wrap);
+  });
+}
+function addSection6InProcess() {
+  __ensureSection6State();
+  state.section6.s6_2_inProcess.push({ description: '' });
+  if (typeof saveState === 'function') saveState();
+  renderSection6InProcess();
+}
+function deleteSection6InProcess(idx) {
+  __ensureSection6State();
+  state.section6.s6_2_inProcess.splice(idx, 1);
+  if (typeof saveState === 'function') saveState();
+  renderSection6InProcess();
+}
 // --- 6.3 Anticipated Changes ---
 function renderSection6Anticipated() {
   __ensureSection6State();
@@ -4221,6 +4292,7 @@ function deleteSection6Allowance(idx) {
 function populateSection6UI() {
   __ensureSection6State();
   renderSection61ChangeOrder();
+  renderSection6InProcess();
   renderSection6Anticipated();
   renderSection6Allowances();
   // Hydrate 6.5 checkbox
@@ -5293,7 +5365,7 @@ function __doResetForNewMonth() {
     state.section4.s4_2_greenRisks = '';
     state.section4.s4_2_overview = '';
     state.section4.s4_2_heatMapImage = '';
-    state.section4.s4_2_1_redRisks = [];
+    // Round 65: Key Risks (s4_2_1_redRisks) CARRY FORWARD until PM/PC deletes them.
   }
   // --- 5.0 ---
   if (typeof __ensureSection5State === 'function') __ensureSection5State();
@@ -5319,6 +5391,9 @@ function __doResetForNewMonth() {
       state.section6.s6_1_changeOrderLog[k] = { total: '', value: '', additionalDays: '' };
     }
   }
+  if (state.section6 && Array.isArray(state.section6.s6_2_inProcess)) {
+    state.section6.s6_2_inProcess = [];
+  }
   if (state.section6 && Array.isArray(state.section6.s6_3_anticipated)) {
     state.section6.s6_3_anticipated = [];
   }
@@ -5335,13 +5410,11 @@ function __doResetForNewMonth() {
   // --- 8.0 Quality QC/QA items (Round 58 / Round 60) ---
   if (typeof __ensureSection8State === 'function') __ensureSection8State();
   if (state.section8) {
-    // Round 62: promote this month's UPCOMING quality items (qa) into next month's
-    // COMPLETED/CURRENT list (qc), like 3.3 -> 3.1. New upcoming starts empty.
-    var __carriedQa = Array.isArray(state.section8.qaItems)
-      ? state.section8.qaItems.map(function(it){ return { text: (it && it.text) || '' }; })
-      : [];
-    state.section8.qcItems = __carriedQa;
-    state.section8.qaItems = [];
+    // Round 62/65: promote this month's UPCOMING (qa) into next month's COMPLETED (qc),
+    // AND carry the UPCOMING list forward too (quality inspections largely recur month to month).
+    var __oldQa = Array.isArray(state.section8.qaItems) ? state.section8.qaItems : [];
+    state.section8.qcItems = __oldQa.map(function(it){ return { text: (it && it.text) || '' }; });
+    state.section8.qaItems = __oldQa.map(function(it){ return { text: (it && it.text) || '' }; });
     if ('qcDescription' in state.section8) state.section8.qcDescription = '';
     if ('qaDescription' in state.section8) state.section8.qaDescription = '';
   }
@@ -6455,7 +6528,7 @@ function saveToNextMonth() {
     state.section4.s4_2_greenRisks = '';
     state.section4.s4_2_overview = '';
     state.section4.s4_2_heatMapImage = '';
-    state.section4.s4_2_1_redRisks = [];
+    // Round 65: Key Risks (s4_2_1_redRisks) CARRY FORWARD until PM/PC deletes them.
   }
   if (state.section5) {
     state.section5.s5_2_submitted = '';
@@ -6472,14 +6545,13 @@ function saveToNextMonth() {
   if (state.section7) {
     state.section7.s7_0_additionalNote = '';
   }
-  // Round 62: 8.0 Quality — promote UPCOMING (qa) into next month's COMPLETED (qc), like 3.3 -> 3.1.
+  // Round 62/65: 8.0 Quality — promote this month's UPCOMING (qa) into next month's COMPLETED (qc),
+  // AND carry the UPCOMING list forward too (quality inspections largely recur month to month).
   if (typeof __ensureSection8State === 'function') __ensureSection8State();
   if (state.section8) {
-    var __carriedQa8 = Array.isArray(state.section8.qaItems)
-      ? state.section8.qaItems.map(function(it){ return { text: (it && it.text) || '' }; })
-      : [];
-    state.section8.qcItems = __carriedQa8;
-    state.section8.qaItems = [];
+    var __oldQa8 = Array.isArray(state.section8.qaItems) ? state.section8.qaItems : [];
+    state.section8.qcItems = __oldQa8.map(function(it){ return { text: (it && it.text) || '' }; });
+    state.section8.qaItems = __oldQa8.map(function(it){ return { text: (it && it.text) || '' }; });
     if (typeof populateSection8UI === 'function') populateSection8UI();
   }
   if (typeof saveState === 'function') saveState();
@@ -7073,7 +7145,7 @@ ${(state.section5 && Array.isArray(state.section5.s5_2_rfis) ? state.section5.s5
 5.3 Submittal outstanding desc (PM-entered): ${(state.section5 && state.section5.s5_3_outstandingDesc) || '(none)'}
 
 6.1 Change Order Log totals (PM-entered):
-${(function(){ const co=(state.section6&&state.section6.s6_1_changeOrderLog)||{}; return ['  Waiting on Trades Pricing: Total='+((co.waitingOnTrades&&co.waitingOnTrades.total)||'0')+' Value='+((co.waitingOnTrades&&co.waitingOnTrades.value)||'$0.00')+' AddlDays='+((co.waitingOnTrades&&co.waitingOnTrades.additionalDays)||'0'), '  Quote Submitted: Total='+((co.quoteSubmitted&&co.quoteSubmitted.total)||'0')+' Value='+((co.quoteSubmitted&&co.quoteSubmitted.value)||'$0.00')+' AddlDays='+((co.quoteSubmitted&&co.quoteSubmitted.additionalDays)||'0'), '  Approved RFCs: Total='+((co.approvedRfcs&&co.approvedRfcs.total)||'0')+' Value='+((co.approvedRfcs&&co.approvedRfcs.value)||'$0.00')+' AddlDays='+((co.approvedRfcs&&co.approvedRfcs.additionalDays)||'0')].join('\n'); })()}
+${(function(){ const co=(state.section6&&state.section6.s6_1_changeOrderLog)||{}; return ['  Waiting on Trades Pricing: Total='+((co.waitingOnTrades&&co.waitingOnTrades.total)||'0')+' Value='+((co.waitingOnTrades&&co.waitingOnTrades.value)||'$0.00')+' AddlDays='+((co.waitingOnTrades&&co.waitingOnTrades.additionalDays)||'0'), '  Quote Submitted: Total='+((co.quoteSubmitted&&co.quoteSubmitted.total)||'0')+' Value='+((co.quoteSubmitted&&co.quoteSubmitted.value)||'$0.00')+' AddlDays='+((co.quoteSubmitted&&co.quoteSubmitted.additionalDays)||'0'), '  Approved Changes: Total='+((co.approvedRfcs&&co.approvedRfcs.total)||'0')+' Value='+((co.approvedRfcs&&co.approvedRfcs.value)||'$0.00')+' AddlDays='+((co.approvedRfcs&&co.approvedRfcs.additionalDays)||'0')].join('\n'); })()}
 6.3 Anticipated Changes (PM-entered):
 ${(state.section6 && Array.isArray(state.section6.s6_3_anticipated) ? state.section6.s6_3_anticipated : []).map((a, i) => '  ' + (i+1) + '. ' + (a.description||'')).join('\n') || '  (none)'}
 6.4 Cash Allowances count: ${(state.section6 && Array.isArray(state.section6.s6_4_allowances) ? state.section6.s6_4_allowances.length : 0)} row(s)
