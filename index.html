@@ -274,7 +274,7 @@
           </div>
           <div class="form-row cols2">
             <div class="form-group"><label>Project Address</label><input type="text" id="s-address" placeholder="e.g. 600 Park Street, Winkler, Manitoba"></div>
-            <div class="form-group"><label>Occupancy Date</label><input type="text" id="s-occupancy" placeholder="e.g. April 17, 2026"></div><div class="form-group"><label>Substantial Completion Date</label><input type="text" id="s-completion" placeholder="e.g. May 12, 2026"></div>
+            <div class="form-group"><label>Occupancy Date</label><input type="text" id="s-occupancy" placeholder="e.g. April 17, 2026"></div><div class="form-group"><label>Substantial Performance Date</label><input type="text" id="s-completion" placeholder="e.g. May 12, 2026"></div><div class="form-group"><label>Ready to Take Over Date</label><input type="text" id="s-readytakeover" placeholder="e.g. June 1, 2027"></div>
           </div>
         </div>
         <div class="card">
@@ -590,7 +590,7 @@
             </div>
             <div style="flex:1; padding:10px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; font-size:12px; color:var(--text-dim); line-height:1.5;">
               <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-muted); margin-bottom:4px;">Preview (this is what will export):</div>
-              The cumulative SPI for the project is <span id="s343-spi-preview" style="color:var(--yellow); font-weight:700;">X.X</span> and the project is on schedule for substantial completion on <span id="s343-sc-preview" style="color:var(--accent); font-weight:700;">[set Substantial Completion Date in Settings]</span>.
+              The cumulative SPI for the project is <span id="s343-spi-preview" style="color:var(--yellow); font-weight:700;">X.X</span> and the project is on schedule for Substantial Performance on <span id="s343-sc-preview" style="color:var(--accent); font-weight:700;">[set Substantial Performance Date in Settings]</span>.
             </div>
           </div>
 
@@ -682,15 +682,15 @@
             <span id="s4_2-preview">[Set risk counts and month to see preview]</span>
           </div>
 
-          <label for="s4_2-overview">Additional risk commentary (optional, exported as separate paragraph after the boilerplate above)
+          <label for="s4_2-overview">Compared with last month, has the project risk profile changed — and why?
             <button type="button" class="btn btn-secondary btn-sm" style="float:right; padding:2px 8px; font-size:11px;"
-              onclick="openCopilotHelp('s4_2-overview', '4.2 Project Risk Heat Map — additional commentary', 'Write 1-2 paragraphs of additional risk commentary specific to this month. Include things not already captured in the standard boilerplate: project-specific risk events, seasonal considerations being managed, mitigation actions underway. Third-person, Bockstael voice.')">
+              onclick="openCopilotHelp('s4_2-overview', '4.2 Risk profile vs. last month', 'Write 1-2 sentences comparing the project risk profile to last month: has it changed (better/worse/steady) and why? Reference movement in the risk counts and any new or retired risks. Third-person, Bockstael voice.')">
               🤖 Copilot help
             </button>
           </label>
           <textarea id="s4_2-overview" rows="6"
             oninput="if(!state.section4) state.section4 = __defaultSection4State(); state.section4.s4_2_overview = this.value; saveState();"
-            placeholder="Describe the current overall risk profile for the project..."></textarea>
+            placeholder="Compare the risk profile to last month — has it changed, and why? (e.g. steady vs. last month, one new red risk added for weather delays)"></textarea>
 
           <hr class="divider" style="margin-top:18px;">
 
@@ -747,38 +747,8 @@
           <div class="card-title"><span class="dot"></span>5.2 REQUESTS FOR INFORMATION</div>
           <p style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">Enter this month's RFI totals and the outstanding RFI list. The export uses the project month from Settings.</p>
 
-          <div style="display:flex; gap:14px; margin-bottom:14px;">
-            <div style="flex:1;">
-              <label for="s5_2-submitted">RFIs Submitted This Month</label>
-              <input type="text" id="s5_2-submitted" placeholder="e.g. 10"
-                style="font-weight:700;"
-                oninput="__ensureSection5State(); state.section5.s5_2_submitted = this.value; saveState(); __updateSection52Preview();">
-            </div>
-            <div style="flex:1;">
-              <label for="s5_2-closed">RFIs Closed This Month</label>
-              <input type="text" id="s5_2-closed" placeholder="e.g. 9"
-                style="font-weight:700;"
-                oninput="__ensureSection5State(); state.section5.s5_2_closed = this.value; saveState(); __updateSection52Preview();">
-            </div>
-            <div style="flex:1;">
-              <label for="s5_2-outstanding">Currently Outstanding RFIs</label>
-              <input type="text" id="s5_2-outstanding" placeholder="e.g. 2"
-                style="font-weight:700;"
-                oninput="__ensureSection5State(); state.section5.s5_2_outstanding = this.value; saveState(); __updateSection52Preview();">
-              <div id="s5_2-outstanding-hint" style="font-size:10px; color:var(--text-muted); margin-top:2px;">If left blank, falls back to RFI list count (<span id="s5_2-list-count">0</span>)</div>
-            </div>
-          </div>
-
-          <div style="padding:10px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; font-size:12px; color:var(--text-dim); line-height:1.5; margin-bottom:14px;">
-            <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-muted); margin-bottom:4px;">Preview (this is what will export):</div>
-            <span id="s5_2-preview">There were <strong style="color:var(--yellow);">X</strong> RFIs submitted in <strong style="color:var(--accent);">[month]</strong>, <strong style="color:var(--yellow);">X</strong> of them has been closed. There is currently <strong style="color:var(--yellow);">0</strong> outstanding RFIs.</span>
-          </div>
-
-          <hr class="divider">
-          <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700; letter-spacing:0.6px; margin-bottom:8px;">Outstanding RFI List</div>
-          <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Each row exports as a numbered line with a color-coded priority badge. Red=HIGH, Orange=MEDIUM, Green=LOW.</p>
-          <div id="s5_2-rfis-container"></div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="addSection5Rfi()" style="margin-top:10px;">+ Add RFI</button>
+          <div id="s5_2-split-toggle"></div>
+          <div id="s5_2-body"></div>
         </div>
 
         <!-- 5.3 Submittals -->
@@ -787,29 +757,8 @@
           <div style="padding:12px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; font-size:12px; line-height:1.5; color:var(--text-dim); margin-bottom:14px; font-style:italic;">
             Boilerplate intro exported automatically: "Submittals include shop drawings, product data, samples, sample warranties, testing/inspections, mock-ups, and certificates from the manufacturer."
           </div>
-
-          <label for="s5_3-outstanding-desc">Description/summary of outstanding submittals
-            <button type="button" class="btn btn-secondary btn-sm" style="float:right; padding:2px 8px; font-size:11px;"
-              onclick="openCopilotHelp('s5_3-outstanding-desc', '5.3 Submittals — outstanding summary', 'Write 1-2 sentences describing the current submittal landscape for the project this month. Mention any bottlenecks, consultant turnaround concerns, or high-priority items pending review. Third-person, Bockstael voice, professional tone.')">
-              🤖 Copilot help
-            </button>
-          </label>
-          <textarea id="s5_3-outstanding-desc" rows="3"
-            oninput="__ensureSection5State(); state.section5.s5_3_outstandingDesc = this.value; saveState();"
-            placeholder="Brief summary of outstanding submittals..."></textarea>
-
-          <hr class="divider" style="margin-top:18px;">
-          <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700; letter-spacing:0.6px; margin-bottom:8px;">Submittal Status Counts</div>
-          <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Enter the count for each status. Colors match the template export.</p>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
-            <thead>
-              <tr style="background:var(--surface2);">
-                <th style="padding:6px 10px; text-align:left; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; border-bottom:1px solid var(--border);">Status</th>
-                <th style="padding:6px 10px; width:120px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; border-bottom:1px solid var(--border);">Count</th>
-              </tr>
-            </thead>
-            <tbody id="s5_3-counts-tbody"></tbody>
-          </table>
+          <div id="s5_3-split-toggle"></div>
+          <div id="s5_3-body"></div>
         </div>
 
         <div style="display:flex;gap:8px;margin-top:16px;">
@@ -836,33 +785,24 @@
         <div class="card">
           <div class="card-title"><span class="dot"></span>6.1 CURRENT CHANGE ORDER LOG</div>
           <p style="font-size:12px; color:var(--text-dim); margin-bottom:10px;">Enter the count, value, and additional days for each status category. The <strong>Total Changes</strong> row auto-sums all three. Status row colors (pink/yellow/green) and bold Total row apply automatically in the export.</p>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
-            <thead>
-              <tr style="background:var(--surface2);">
-                <th style="padding:6px 8px; text-align:left; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);"></th>
-                <th style="padding:6px 8px; width:90px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Total</th>
-                <th style="padding:6px 8px; width:130px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Value</th>
-                <th style="padding:6px 8px; width:120px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Add'l Days</th>
-              </tr>
-            </thead>
-            <tbody id="s6_1-changeorder-tbody"></tbody>
-          </table>
+          <div id="s6_1-split-toggle"></div>
+          <div id="s6_1-body"></div>
         </div>
 
         <!-- 6.2 Change in Process -->
         <div class="card">
           <div class="card-title"><span class="dot"></span>6.2 CHANGE IN PROCESS</div>
           <p style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">List the CCNs / changes currently in process. Each becomes a bullet in the export. Leave empty to emit a yellow placeholder you fill in Word.</p>
-          <div id="s6_2-inprocess-container"></div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="addSection6InProcess()" style="margin-top:10px;">+ Add Item</button>
+          <div id="s6_2-split-toggle"></div>
+          <div id="s6_2-body"></div>
         </div>
 
         <!-- 6.3 Anticipated Changes -->
         <div class="card">
           <div class="card-title"><span class="dot"></span>6.3 ANTICIPATED CHANGES</div>
           <p style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">List items where change documentation is anticipated. The export auto-emits the intro line <em>"Change documentation is anticipated for the following items:"</em> followed by your bullets.</p>
-          <div id="s6_3-anticipated-container"></div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="addSection6Anticipated()" style="margin-top:10px;">+ Add Item</button>
+          <div id="s6_3-split-toggle"></div>
+          <div id="s6_3-body"></div>
         </div>
 
         <!-- 6.4 Status of Cash Allowances (round 14: auto-balance + TOTAL row) -->
@@ -874,21 +814,8 @@
               onchange="__ensureSection6State(); state.section6.s6_4_hasNotes = this.checked; saveState(); renderSection6Allowances();">
             Does this project need a Notes column (for owner comments) on this table?
           </label>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
-            <thead>
-              <tr style="background:var(--surface2);">
-                <th style="padding:6px 8px; text-align:left; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Description</th>
-                <th style="padding:6px 8px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Contract Amount</th>
-                <th style="padding:6px 8px; text-align:right; color:var(--yellow); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Consumed To Date</th>
-                <th style="padding:6px 8px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Balance (auto)</th>
-                <th id="s6_4-notes-th" style="display:none; padding:6px 8px; text-align:left; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);">Notes</th>
-                <th style="padding:6px 8px; width:36px; border-bottom:1px solid var(--border);"></th>
-              </tr>
-            </thead>
-            <tbody id="s6_4-allowances-tbody"></tbody>
-            <tfoot id="s6_4-allowances-tfoot"></tfoot>
-          </table>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="addSection6Allowance()" style="margin-top:10px;">+ Add Cash Allowance Row</button>
+          <div id="s6_4-split-toggle"></div>
+          <div id="s6_4-body"></div>
         </div>
 
         <!-- 6.5 Status of Contingency (round 15: checkbox-controlled placeholder) -->
@@ -897,9 +824,10 @@
           <p style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">Contingency table columns vary by project, so the actual table is entered in Word post-export. Check the box below to include section 6.5 in the export — the .docx will get the 6.5 heading + a yellow-highlighted placeholder marker for you to paste your project-specific contingency table.</p>
           <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; cursor:pointer; font-size:13px; color:var(--text);">
             <input type="checkbox" id="s6_5-has-contingency" style="width:18px; height:18px; cursor:pointer;"
-              onchange="__ensureSection6State(); state.section6.s6_5_hasContingency = this.checked; saveState();">
+              onchange="__ensureSection6State(); state.section6.s6_5_hasContingency = this.checked; saveState(); renderSection65();">
             My project has a contingency budget — include section 6.5 in the export
           </label>
+          <div id="s6_5-split-toggle"></div>
         </div>
 
         <div style="display:flex;gap:8px;margin-top:16px;">
@@ -1223,6 +1151,7 @@ function base64ToBytes(b64) {
 
 function escapeXml(s) {
   return String(s || '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -1289,6 +1218,7 @@ function xmlPara(text, opts) {
   // v1.2.16: explicit Open Sans 10pt on every body run (locks font/size)
   const rPr = '<w:rPr>'
     + '<w:rFonts w:ascii="Open Sans" w:hAnsi="Open Sans" w:cs="Open Sans"/>'
+    + (opts.color ? '<w:color w:val="' + opts.color + '"/>' : '')
     + '<w:sz w:val="20"/><w:szCs w:val="20"/>'
     + '</w:rPr>';
   const text_xml = '<w:t xml:space="preserve">' + escapeXml(text) + '</w:t>';
@@ -1440,74 +1370,21 @@ function buildSafety(data) {
       { text: num + '. ', bold: false },
       { text: type, bold: true },
       { text: ': ' + desc }
-    ], { style: 'Normal', indentLeft: 720, spacingAfter: 60 }));
+    ], { style: 'Normal', indentLeft: 0, spacingAfter: 60 }));
     if (corrective) {
       out.push(xmlParaRuns([
         { text: 'Corrective Action', bold: true },
         { text: ': ' + corrective }
-      ], { style: 'Normal', indentLeft: 720, spacingAfter: 120 }));
+      ], { style: 'Normal', indentLeft: 0, spacingAfter: 120 }));
     }
     return out.join('');
   }
-  // v1.2.7: priority override -> Copilot -> auto-generated
+  // Copilot / override safety -> robust incident split (bold type + separate Corrective Action)
   if (data.safetyOverrideParagraphs && data.safetyOverrideParagraphs.length) {
-    // v1.2.9: smart formatting — incident lines get number + bold type,
-    // 'Corrective Action:' lines get bold label + indented separate paragraph
-    const out = [];
-    let incNum = 0;
-    data.safetyOverrideParagraphs.forEach(p => {
-      const stripped = p.replace(/^\s*(?:\(\d+\)|\d+\.)\s*/, '');
-      // Corrective Action paragraph
-      const mC = stripped.match(/^Corrective\s+Action\s*:\s*([\s\S]*)$/i);
-      if (mC) {
-        out.push(xmlParaRuns([
-          { text: 'Corrective Action', bold: true },
-          { text: ': ' + mC[1].trim() }
-        ], { style: 'Normal', indentLeft: 720, spacingAfter: 120 }));
-        return;
-      }
-      // Incident type paragraph (v1.2.13: use emitIncident for inline-Corrective split)
-      const m = stripped.match(/^(Injury(?:\/Illness)?|Near Miss|Property Damage|Incident)\s*:\s*([\s\S]*)$/i);
-      if (m) {
-        incNum++;
-        out.push(emitIncident(incNum, m[1], m[2]));
-        return;
-      }
-      // Plain narrative paragraph (skip if it matches the unwanted boilerplate)
-      if (/Bockstael\s+Construction\s+continues\s+to\s+work\s+with\s+safety/i.test(p)) return;
-      if (/Safe\s+work\s+procedures,\s+pre-job\s+hazard/i.test(p)) return;
-      out.push(xmlPara(p, { style: 'BodyText' }));
-    });
-    out.push(xmlPageBreakPara());
-    return out.join('');
+    return __formatSafetyBlock(data.safetyOverrideParagraphs) + xmlPageBreakPara();
   }
   if (data.safetyCopilotParagraphs && data.safetyCopilotParagraphs.length) {
-    // v1.2.9: same smart formatting as override, with Corrective Action split
-    const out = [];
-    let incNum = 0;
-    data.safetyCopilotParagraphs.forEach(p => {
-      const stripped = p.replace(/^\s*(?:\(\d+\)|\d+\.)\s*/, '');
-      const mC = stripped.match(/^Corrective\s+Action\s*:\s*([\s\S]*)$/i);
-      if (mC) {
-        out.push(xmlParaRuns([
-          { text: 'Corrective Action', bold: true },
-          { text: ': ' + mC[1].trim() }
-        ], { style: 'Normal', indentLeft: 720, spacingAfter: 120 }));
-        return;
-      }
-      const m = stripped.match(/^(Injury(?:\/Illness)?|Near Miss|Property Damage|Incident)\s*:\s*([\s\S]*)$/i);
-      if (m) {
-        incNum++;
-        out.push(emitIncident(incNum, m[1], m[2]));
-        return;
-      }
-      // Filter out unwanted opening boilerplate
-      if (/Bockstael\s+Construction\s+continues\s+to\s+work\s+with\s+safety/i.test(p)) return;
-      if (/Safe\s+work\s+procedures,\s+pre-job\s+hazard/i.test(p)) return;
-      out.push(xmlPara(p, { style: 'BodyText' }));
-    });
-    out.push(xmlPageBreakPara());
-    return out.join('');
+    return __formatSafetyBlock(data.safetyCopilotParagraphs) + xmlPageBreakPara();
   }
   // Auto-generated fallback (v1.2.10: no intro paragraph — list incidents directly)
   const out = [];
@@ -1523,11 +1400,11 @@ function buildSafety(data) {
         { text: num, bold: false },
         { text: type, bold: true },
         { text: ': ' + dateStr + desc }
-      ], { style: 'Normal', indentLeft: 720, spacingAfter: 60 }));
+      ], { style: 'Normal', indentLeft: 0, spacingAfter: 60 }));
       out.push(xmlParaRuns([
         { text: 'Corrective Action', bold: true },
         { text: ': ' + corrective }
-      ], { style: 'Normal', indentLeft: 720, spacingAfter: 120 }));
+      ], { style: 'Normal', indentLeft: 0, spacingAfter: 120 }));
     });
   }
   out.push(xmlPageBreakPara());  // 3.0 starts on new page
@@ -1594,13 +1471,12 @@ function build31Body(data) {
 
 function build32Body(data) {
   // Helper to render paragraph list with bold-task-name detection
-  const renderParas = (paras) => {
+  const renderParas = (paras, titles) => {
+    titles = titles || [];
     let out = '';
     for (const p of paras) {
-      // v1.2.13: filter closing milestone summary if Copilot still emits it
       if (/impacts\s+will\s+be\s+reviewed\s+once\s+the\s+final\s+cost/i.test(p)) continue;
       if (/Efforts\s+remain\s+focused\s+on\s+maintaining\s+the/i.test(p)) continue;
-      // v1.2.14: filter opening framing paragraph if Copilot still emits it
       if (/To\s+maintain\s+schedule\s+continuity\s+during/i.test(p)) continue;
       if (/Mitigation\s+efforts\s+targeted/i.test(p)) continue;
       if (/project\s+team\s+focused\s+on\s+minimizing\s+downstream\s+impact/i.test(p)) continue;
@@ -1615,25 +1491,36 @@ function build32Body(data) {
         }
       }
       if (m) {
-        // Round 65: bold task name, then REGULAR-font body in the same paragraph.
         out += xmlParaRuns([
           { text: m[1].trim() + ': ', bold: true },
           { text: m[2].trim() }
         ], { style: 'BodyText', spacingAfter: 120 });
       } else {
-        out += xmlPara(pc, { style: 'BodyText' });
+        let bt = null;
+        for (const tn of titles) {
+          const tt = String(tn).replace(/:+\s*$/, '').trim();
+          if (tt && pc.toLowerCase().indexOf(tt.toLowerCase()) === 0) { bt = tt; break; }
+        }
+        if (bt) {
+          const rest = pc.slice(bt.length).replace(/^\s*:?\s*/, '').trim();
+          out += xmlParaRuns([
+            { text: bt + ' ', bold: true },
+            { text: rest }
+          ], { style: 'BodyText', spacingAfter: 120 });
+        } else {
+          out += xmlPara(pc, { style: 'BodyText' });
+        }
       }
     }
     return out;
   };
   // v1.2.12 priority: override textarea > Copilot output > auto-gen
+  const __mitTitles = (data.mitigations || []).map(function(mm){ return mm.title; });
   if (data.mitigationOverrideText && data.mitigationOverrideText.trim()) {
-    const paras = data.mitigationOverrideText.trim().split(/\n\s*\n/)
-      .map(p => p.trim()).filter(p => p && /[A-Za-z0-9]/.test(p));
-    return renderParas(paras);
+    return renderParas(__splitMitigationBlock([data.mitigationOverrideText], __mitTitles), __mitTitles);
   }
   if (data.mitigationCopilotParagraphs && data.mitigationCopilotParagraphs.length) {
-    return renderParas(data.mitigationCopilotParagraphs);
+    return renderParas(__splitMitigationBlock(data.mitigationCopilotParagraphs, __mitTitles), __mitTitles);
   }
   // Auto-gen path
   const m = data.mitigations || [];
@@ -1905,6 +1792,42 @@ async function embedCoverImage(zip, docXml, dataUrl) {
 // after spacing override (round 23). Strip the entire paragraph and rebuild it
 // from scratch using controlled OOXML — preserves any auto-numbering by extracting
 // the original numPr, but discards every other potentially-problematic property.
+// Round: flush-left all Heading4/Heading5 paragraphs (template + generated)
+function __flattenSubHeadingIndents(docXml){
+  var result=''; var cursor=0; var pEnd='</w:p>';
+  while(cursor<docXml.length){
+    var a=docXml.indexOf('<w:p ',cursor), b=docXml.indexOf('<w:p>',cursor);
+    var openIdx;
+    if(a===-1&&b===-1){ result+=docXml.substring(cursor); break; }
+    if(a===-1) openIdx=b; else if(b===-1) openIdx=a; else openIdx=Math.min(a,b);
+    var closeIdx=docXml.indexOf(pEnd,openIdx);
+    if(closeIdx===-1){ result+=docXml.substring(cursor); break; }
+    var para=docXml.substring(openIdx,closeIdx+pEnd.length);
+    if(para.indexOf('<w:pStyle w:val="Heading4"/>')!==-1 || para.indexOf('<w:pStyle w:val="Heading5"/>')!==-1){
+      if(/<w:ind\b[^>]*\/>/.test(para)){
+        para=para.replace(/<w:ind\b[^>]*\/>/, '<w:ind w:left="0" w:firstLine="0"/>');
+      } else {
+        para=para.replace(/(<w:pStyle w:val="Heading[45]"\/>)/, '$1<w:ind w:left="0" w:firstLine="0"/>');
+      }
+      para=para.replace(/<w:color w:val="[0-9A-Fa-f]{6}"[^>]*\/>/g, '<w:color w:val="000000"/>');
+    }
+    result+=docXml.substring(cursor,openIdx)+para;
+    cursor=closeIdx+pEnd.length;
+  }
+  return result;
+}
+// Remove the customXml dataBinding from an SDT so patched text is not overwritten by Word on open.
+function __unbindSdtByAlias(xml, alias){
+  var tag='<w:alias w:val="'+alias+'"/>';
+  var ai=xml.indexOf(tag);
+  if(ai===-1) return xml;
+  var dbStart=xml.indexOf('<w:dataBinding', ai);
+  if(dbStart===-1) return xml;
+  var dbEnd=xml.indexOf('/>', dbStart);
+  if(dbEnd===-1) return xml;
+  return xml.substring(0,dbStart)+xml.substring(dbEnd+2);
+}
+
 function __fixHeading3Spacing(docXml) {
   const safeSpacing = '<w:spacing w:before="360" w:after="120" w:line="276" w:lineRule="auto"/>';
   let result = '';
@@ -1942,6 +1865,7 @@ function __fixHeading3Spacing(docXml) {
     // Round 34: preserve pageBreakBefore so the section 9/10 page break survives rebuild
     const pbbXml = paraXml.indexOf('pageBreakBefore') !== -1 ? '<w:pageBreakBefore/>' : '';
     // 3) Build a clean Heading3 paragraph with controlled spacing + font
+    const __h3color = '0032A0';
     const cleanPara = '<w:p>'
       + '<w:pPr>'
       +   '<w:pStyle w:val="Heading3"/>'
@@ -1954,10 +1878,10 @@ function __fixHeading3Spacing(docXml) {
       // Round 28: inline JS comment was corrupting string concat (unary + on next string → NaN injected, w:color dropped). Comment moved OUTSIDE the expression.
       +   '<w:rPr>'
       +     '<w:rFonts w:ascii="Open Sans" w:hAnsi="Open Sans" w:cs="Open Sans" w:eastAsia="Open Sans"/>'
-      +     '<w:color w:val="0032A0"/>'
+      +     '<w:color w:val="' + __h3color + '"/>'
       +     '<w:sz w:val="28"/><w:szCs w:val="28"/>'
       +   '</w:rPr>'
-      +   '<w:t xml:space="preserve">' + textContent + '</w:t>'
+      +   '<w:t xml:space="preserve">' + textContent.toUpperCase() + '</w:t>'
       + '</w:r>'
       + '</w:p>';
     result += docXml.substring(cursor, openIdx) + cleanPara;
@@ -2007,11 +1931,23 @@ async function generateReportDocx(data) {
 
   // -------- Patch word/document.xml --------
   let docXml = await zip.file('word/document.xml').async('string');
+  // Round 68: the visible cover lives in word/header1.xml. Its Subject (report #) and Title
+  // (period/month) controls are bound to core.xml, which Word does NOT reliably refresh in a
+  // header — so patch the header's cached text directly too (the address, bound to customXml,
+  // already refreshes on its own).
+  const __hdrFile = zip.file('word/header1.xml');
+  let headerXml = __hdrFile ? await __hdrFile.async('string') : null;
 
   // SDT inline content (matches data-bound display)
   docXml = updateSdtByAlias(docXml, 'Subject', data.reportNum);
   docXml = updateSdtByAlias(docXml, 'Title', data.period);
   docXml = updateSdtByAlias(docXml, 'Company Address', data.address);
+  if (headerXml) {
+    headerXml = updateSdtByAlias(headerXml, 'Subject', data.reportNum);
+    headerXml = updateSdtByAlias(headerXml, 'Title', data.period);
+    headerXml = __unbindSdtByAlias(headerXml, 'Company Address');
+    headerXml = updateSdtByAlias(headerXml, 'Company Address', data.projectName || data.address);
+  }
 
   // Section bodies (must happen BEFORE cover plain-text replacements so we
   // don't accidentally match plain-text patterns inside section content)
@@ -2119,7 +2055,7 @@ async function generateReportDocx(data) {
     // Number is right-aligned in a hanging-indent at 480 twips; text starts at 720; priority pinned at right (9360).
     // Triggered by the body builder when line.startsWith('rfi:'). Payload format: 'rfi:NUM|TEXT|PRIORITY'.
     function xmlRfiLineParagraph(num, text, priority) {
-      const indL = 720;        // text starts here
+      const indL = 0;        // flush left
       const tabRight = 9360;   // ~6.5" right margin
       const pri = (priority || 'LOW').toUpperCase();
       // Run-level shading hex per priority (matches export cell shading from round 11)
@@ -2239,13 +2175,9 @@ async function generateReportDocx(data) {
         : '<w:spacing w:before="360" w:after="240"/>';   // template uses after=240
       // Heading4 = hanging indent (number flush left, text after tab at 720);
       // Heading5 = simple block indent at 1.0"
-      const indent = isDeep
-        ? '<w:ind w:left="1440" w:right="0" w:firstLine="0"/>'
-        : '<w:ind w:left="720" w:hanging="720"/>';
+      const indent = '<w:ind w:left="0" w:firstLine="0"/>';
       // Heading4 needs an explicit tab stop at 720 so the <w:tab/> lands correctly
-      const tabs = isDeep
-        ? ''
-        : '<w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs>';
+      const tabs = '<w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs>';
       const pPr = '<w:pPr>'
         + '<w:pStyle w:val="' + styleName + '"/>'
         + suppress
@@ -2257,7 +2189,7 @@ async function generateReportDocx(data) {
       rPrChildren += '<w:b/><w:bCs/>';
       if (isDeep) {
         rPrChildren += '<w:caps w:val="0"/>';
-        rPrChildren += '<w:color w:val="0032A0"/>';
+        rPrChildren += '<w:color w:val="000000"/>';
       } else {
         rPrChildren += '<w:color w:val="000000"/>';
       }
@@ -2586,7 +2518,7 @@ async function generateReportDocx(data) {
       const subBullet = rawLn.match(/^o\t(.+)$/);
       if (subBullet) {
         // v1.2.30: pass base indent from current heading context
-        const bulletBase = (lastHeadingLevel === 5) ? 1440 : 0;
+        const bulletBase = 0;
         out += xmlNormalBulletPara('o', subBullet[1].trim(), 2, bulletBase);
         i++; continue;
       }
@@ -2595,12 +2527,12 @@ async function generateReportDocx(data) {
       const bullet = line.match(/^[\u2022\-\*\u25CB\u25E6\u25AA]\s*(.+)$/);
       if (bullet) {
         // v1.2.30: pass base indent from current heading context
-        const bulletBase = (lastHeadingLevel === 5) ? 1440 : 0;
+        const bulletBase = 0;
         out += xmlNormalBulletPara('\u2022', bullet[1].trim(), 1, bulletBase);
         i++; continue;
       }
       // Shaftesbury v1.0.0: support 'i:' prefix for italic paragraph (used by 3.4.2 SPI definition)
-      const bodyIndent = (lastHeadingLevel === 5) ? 1440 : 0;
+      const bodyIndent = 0;
       // Round 30: 'bhbullet:' prefix = bullet paragraph with yellow-highlighted text run.
       // Used by section 8.0 placeholder. Must be checked BEFORE 'bh:' since they share a prefix.
       if (line.startsWith('bhbullet:')) {
@@ -2615,6 +2547,14 @@ async function generateReportDocx(data) {
       // Shaftesbury v1.0.0 round 16: 'b:' prefix = bold prose (no highlight). Used for 4.1 issue titles.
       if (line.startsWith('b:')) {
         out += xmlBoldProsePara(line.substring(2), bodyIndent);
+        i++; continue;
+      }
+      if (line.startsWith('tphead:')) {
+        out += xmlBoldProsePara(line.substring(7), bodyIndent);
+        i++; continue;
+      }
+      if (line.startsWith('mit:')) {
+        out += xmlParaRuns([{ text: 'Mitigation: ', bold: true }, { text: line.substring(4) }], { style: 'BodyText', spacingAfter: 120, indentLeft: bodyIndent });
         i++; continue;
       }
       // Shaftesbury v1.0.0 round 12: 'rfi:NUM|TEXT|PRIORITY' prefix = single RFI line
@@ -2745,7 +2685,15 @@ async function generateReportDocx(data) {
   zip.file('[Content_Types].xml', ctXml);
   // Round 23: fix Heading3 spacing before serialization
   docXml = __fixHeading3Spacing(docXml);
+  docXml = __flattenSubHeadingIndents(docXml);
+  docXml = docXml.replace(/PROJECT ISSUES \/ Risk Management/g, 'PROJECT ISSUES / RISK MANAGEMENT');
+  // Round 69: strip XML-invalid control characters that slipped in via pasted text
+  // (e.g. a 0x02 from a PDF/Word copy-paste) — these make Word unable to open the .docx.
+  const __stripCtrl = (x) => x.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  docXml = __stripCtrl(docXml);
+  if (headerXml) headerXml = __stripCtrl(headerXml);
   zip.file('word/document.xml', docXml);
+  if (headerXml) zip.file('word/header1.xml', headerXml);
 
   return await zip.generateAsync({ type: 'blob',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
@@ -2848,7 +2796,7 @@ function __buildSection342TSV(s342, settings) {
   const sc = settingsCompletion || legacySC || 'Month XX, 20XX';
   // Definition paragraph (rendered italic by the export pipeline using i: prefix marker)
   let body = 'i:SPI (Schedule Performance Index) is an indicator of the current progress versus the baseline construction schedule. It is the ratio of Earned Value (actual work complete) to Planned Value (value of work planned at the start-up phase of the project). An SPI of 0.95 - 1.0 means that the project is proceeding as originally scheduled, above 1.0 is ahead of schedule, and below 0.95 means the work is lagging behind.';
-  body += '\nThe cumulative SPI for the project is ' + spi + ' and the project is on schedule for substantial completion on ' + sc + '.';
+  body += '\nThe cumulative SPI for the project is ' + spi + ' and the project is on schedule for Substantial Performance on ' + sc + '.';
   if (s342 && s342.additionalNote && s342.additionalNote.trim()) body += '\n' + s342.additionalNote.trim();
   return body;
 }
@@ -3318,7 +3266,7 @@ function __buildSection4TSV(s4, settings) {
   const grn = (s4.s4_2_greenRisks || '').toString().trim() || 'XX';
   const amb = (s4.s4_2_amberRisks || '').toString().trim() || 'XX';
   const red = (s4.s4_2_redRisks   || '').toString().trim() || 'XX';
-  parts.push('In the month of ' + month + ', Bockstael is monitoring ' + tot + ' risks to the project, ' + grn + ' of which are green, ' + amb + ' amber, and ' + red + ' red. Critical risks are associated with the tight project schedule, overlapping and compressed design timelines, and clear/accurate communication to all stakeholders.');
+  parts.push('In the month of ' + month + ', Bockstael is monitoring ' + tot + ' risks to the project, ' + grn + ' of which are green, ' + amb + ' amber, and ' + red + ' red.');
   const overview = (s4.s4_2_overview || '').trim();
   if (overview) {
     // Preserve paragraph breaks: split on one or more newlines, emit each as own paragraph.
@@ -3335,8 +3283,10 @@ function __buildSection4TSV(s4, settings) {
     for (const r of nonEmptyRisks) {
       const t = (r.title || '').trim();
       const d = (r.description || '').trim();
+      const mit = (r.mitigation || '').trim();
       if (t) parts.push('b:' + t);
       if (d) parts.push(d);
+      if (mit) parts.push('mit:' + mit);
     }
   }
   // Shaftesbury v1.0.0 round 8: ALWAYS emit screenshot placeholder at end of 4.2.
@@ -3449,6 +3399,8 @@ function renderSection4RedRisks() {
     const closedId = 's4_2_1-redrisk-closed-' + idx;
     const titleVal = (r.title || '').replace(/"/g, '&quot;');
     const descVal  = (r.description || '').replace(/</g, '&lt;');
+    const mitId  = 's4_2_1-redrisk-mit-' + idx;
+    const mitVal = (r.mitigation || '').replace(/</g, '&lt;');
     const deleteBtnHtml = isClosed
       ? '<button type="button" onclick="deleteSection4RedRisk(' + idx + ')" ' +
           'style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;" ' +
@@ -3468,8 +3420,11 @@ function renderSection4RedRisks() {
         '</button>' +
         deleteBtnHtml +
       '</div>' +
-      '<textarea id="' + descId + '" rows="3" placeholder="Risk description (1-2 sentences: what the risk is, why it is currently red, mitigation in progress)..." ' +
+      '<textarea id="' + descId + '" rows="3" placeholder="Risk description (1-2 sentences: what the risk is and why it is currently red)..." ' +
         'oninput="state.section4.s4_2_1_redRisks[' + idx + '].description = this.value; saveState();">' + descVal + '</textarea>' +
+      '<label style="display:block; margin-top:8px; font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">Mitigation for this risk</label>' +
+      '<textarea id="' + mitId + '" rows="2" placeholder="What is being done to mitigate this red risk..." ' +
+        'oninput="state.section4.s4_2_1_redRisks[' + idx + '].mitigation = this.value; saveState();">' + mitVal + '</textarea>' +
       '<label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:' + (isClosed ? 'var(--text)' : 'var(--text-dim)') + '; cursor:pointer;">' +
         '<input type="checkbox" id="' + closedId + '"' + (isClosed ? ' checked' : '') + ' style="width:16px; height:16px; cursor:pointer;" ' +
           'onchange="toggleSection4RedRiskClosed(' + idx + ', this.checked);">' +
@@ -3482,7 +3437,7 @@ function renderSection4RedRisks() {
 }
 function addSection4RedRisk() {
   __ensureSection4State();
-  state.section4.s4_2_1_redRisks.push({ title: '', description: '', closed: false });
+  state.section4.s4_2_1_redRisks.push({ title: '', description: '', mitigation: '', closed: false });
   if (typeof saveState === 'function') saveState();
   renderSection4RedRisks();
 }
@@ -3581,7 +3536,7 @@ function __updateSection42Preview() {
     '</strong> risks to the project, <strong style="color:#92d050;">' + grn +
     '</strong> of which are green, <strong style="color:#ffc000;">' + amb +
     '</strong> amber, and <strong style="color:#ff6b6b;">' + red +
-    '</strong> red. Critical risks are associated with the tight project schedule, overlapping and compressed design timelines, and clear/accurate communication to all stakeholders.';
+    '</strong> red.';
 }
 
 function populateSection4UI() {
@@ -3638,7 +3593,9 @@ function __defaultSection5State() {
     s5_2_outstanding: '',  // round 11: manual entry, not auto-derived
     s5_2_rfis: [],
     s5_3_outstandingDesc: '',
-    s5_3_counts: counts
+    s5_3_counts: counts,
+    s5_2_tpSplit: false, s5_2_tpCount: 2, s5_2_extraPkgs: [],
+    s5_3_tpSplit: false, s5_3_tpCount: 2, s5_3_extraPkgs: []
   };
 }
 function __ensureSection5State() {
@@ -3655,6 +3612,14 @@ function __ensureSection5State() {
   for (const r of __SECTION5_STATUS_ROWS) {
     if (typeof state.section5.s5_3_counts[r.key] !== 'string') state.section5.s5_3_counts[r.key] = '0';
   }
+  if (typeof state.section5.s5_2_tpSplit !== 'boolean') state.section5.s5_2_tpSplit = false;
+  var __d52 = parseInt(state.section5.s5_2_tpCount); if (isNaN(__d52) || __d52 < 2) __d52 = 2; if (__d52 > 8) __d52 = 8; state.section5.s5_2_tpCount = __d52;
+  if (!Array.isArray(state.section5.s5_2_extraPkgs)) state.section5.s5_2_extraPkgs = [];
+  for (var __j2 = 0; __j2 < state.section5.s5_2_extraPkgs.length; __j2++){ var __e2 = state.section5.s5_2_extraPkgs[__j2]; if (!__e2 || typeof __e2 !== 'object'){ __e2 = {}; state.section5.s5_2_extraPkgs[__j2] = __e2; } if (typeof __e2.s5_2_submitted !== 'string') __e2.s5_2_submitted = ''; if (typeof __e2.s5_2_closed !== 'string') __e2.s5_2_closed = ''; if (typeof __e2.s5_2_outstanding !== 'string') __e2.s5_2_outstanding = ''; if (!Array.isArray(__e2.s5_2_rfis)) __e2.s5_2_rfis = []; }
+  if (typeof state.section5.s5_3_tpSplit !== 'boolean') state.section5.s5_3_tpSplit = false;
+  var __d53 = parseInt(state.section5.s5_3_tpCount); if (isNaN(__d53) || __d53 < 2) __d53 = 2; if (__d53 > 8) __d53 = 8; state.section5.s5_3_tpCount = __d53;
+  if (!Array.isArray(state.section5.s5_3_extraPkgs)) state.section5.s5_3_extraPkgs = [];
+  for (var __j3 = 0; __j3 < state.section5.s5_3_extraPkgs.length; __j3++){ var __e3 = state.section5.s5_3_extraPkgs[__j3]; if (!__e3 || typeof __e3 !== 'object'){ __e3 = {}; state.section5.s5_3_extraPkgs[__j3] = __e3; } if (typeof __e3.s5_3_outstandingDesc !== 'string') __e3.s5_3_outstandingDesc = ''; if (!__e3.s5_3_counts || typeof __e3.s5_3_counts !== 'object') __e3.s5_3_counts = {}; for (var __k3 = 0; __k3 < __SECTION5_STATUS_ROWS.length; __k3++){ if (typeof __e3.s5_3_counts[__SECTION5_STATUS_ROWS[__k3].key] !== 'string') __e3.s5_3_counts[__SECTION5_STATUS_ROWS[__k3].key] = '0'; } }
 }
 // Round 65: Total Shop Drawing Count auto-sums the six status rows (excludes TOTAL + Avg turnaround).
 function __sec5TotalCount(counts) {
@@ -3711,48 +3676,63 @@ function __buildSection5TSV(s5, settings) {
 
   // ===== 5.2 Requests for Information =====
   parts.push('5.2\tRequests for Information');
-  const rfis = Array.isArray(s5.s5_2_rfis) ? s5.s5_2_rfis : [];
-  const nonEmptyRfis = rfis.filter(r => r && ((r.id || '').trim() || (r.description || '').trim()));
-  // Outstanding count: prefer manual entry, fall back to list length
-  const outRaw = (s5.s5_2_outstanding || '').toString().trim();
-  const outNum = outRaw !== '' ? outRaw : String(nonEmptyRfis.length);
-  // Spelled + numeric format per WCAR: "ten (10)"
-  const subFmt = __sec5NumFormat(s5.s5_2_submitted);
-  const clsFmt = __sec5NumFormat(s5.s5_2_closed);
-  const outFmt = __sec5NumFormat(outNum);
-  parts.push('There were ' + subFmt + ' RFIs submitted in ' + month + ', ' + clsFmt + ' of them has been closed. There is currently ' + outFmt + ' outstanding RFIs.');
-  // Round 12: emit each RFI as a single 'rfi:' marker line. Body builder renders
-  // it as a paragraph with right-aligned colored priority badge inline at end of line.
-  if (nonEmptyRfis.length > 0) {
-    nonEmptyRfis.forEach((r, i) => {
-      const idStr = (r.id || '').trim();
-      const descStr = (r.description || '').trim();
-      const text = 'RFI ' + idStr + (descStr ? ' \u2013 ' + descStr : '');
-      const pri = (r.priority || 'LOW').toUpperCase();
+  function __emitRFI52(o){
+    var rfis = Array.isArray(o.s5_2_rfis) ? o.s5_2_rfis : [];
+    var ne = rfis.filter(function(r){ return r && ((r.id || '').trim() || (r.description || '').trim()); });
+    var outRaw = (o.s5_2_outstanding || '').toString().trim();
+    var outNum = outRaw !== '' ? outRaw : String(ne.length);
+    parts.push('There were ' + __sec5NumFormat(o.s5_2_submitted) + ' RFIs submitted in ' + month + ', ' + __sec5NumFormat(o.s5_2_closed) + ' of them has been closed. There is currently ' + __sec5NumFormat(outNum) + ' outstanding RFIs.');
+    for (var i = 0; i < ne.length; i++){
+      var idStr = (ne[i].id || '').trim();
+      var descStr = (ne[i].description || '').trim();
+      var text = 'RFI ' + idStr + (descStr ? ' – ' + descStr : '');
+      var pri = (ne[i].priority || 'LOW').toUpperCase();
       parts.push('rfi:' + (i + 1) + '.|' + text + '|' + pri);
-    });
+    }
+  }
+  var split52 = (s5.s5_2_tpSplit === true) && (__clampTP(s5.s5_2_tpCount) > 1);
+  if (!split52){
+    __emitRFI52(s5);
+  } else {
+    var c52 = __clampTP(s5.s5_2_tpCount);
+    var ex52 = Array.isArray(s5.s5_2_extraPkgs) ? s5.s5_2_extraPkgs : [];
+    for (var q52 = 0; q52 < c52; q52++){
+      parts.push('tphead:Tender Package ' + (q52 + 1));
+      __emitRFI52(q52 === 0 ? s5 : ex52[q52 - 1]);
+    }
   }
   parts.push('The full RFI log is available on Procore.');
 
   // ===== 5.3 Submittals =====
   parts.push('5.3\tSubmittals');
   parts.push('Submittals include shop drawings, product data, samples, sample warranties, testing/inspections, mock-ups, and certificates from the manufacturer.');
-  const desc = (s5.s5_3_outstandingDesc || '').trim();
-  if (desc) {
-    const paras = desc.split(/\n+/).map(p => p.trim()).filter(Boolean);
-    for (const p of paras) parts.push(p);
+  function __emitSUB53(o){
+    var desc = (o.s5_3_outstandingDesc || '').trim();
+    if (desc){ var paras = desc.split(/\n+/).map(function(p){ return p.trim(); }).filter(Boolean); for (var i = 0; i < paras.length; i++) parts.push(paras[i]); }
+    parts.push('Status\tCount');
+    var counts = (o.s5_3_counts && typeof o.s5_3_counts === 'object') ? o.s5_3_counts : {};
+    for (var r = 0; r < __SECTION5_STATUS_ROWS.length; r++){
+      var rr = __SECTION5_STATUS_ROWS[r];
+      var v = (counts[rr.key] || '0').toString();
+      if (rr.key === 'TOTAL') v = String(__sec5TotalCount(counts));
+      parts.push(rr.label + '\t' + v);
+    }
   }
-  // Submittal status table — header row + 7 status rows
-  parts.push('Status\tCount');
-  const counts = (s5.s5_3_counts && typeof s5.s5_3_counts === 'object') ? s5.s5_3_counts : {};
-  for (const r of __SECTION5_STATUS_ROWS) {
-    let v = (counts[r.key] || '0').toString();
-    if (r.key === 'TOTAL') v = String(__sec5TotalCount(counts));
-    parts.push(r.label + '\t' + v);
+  var split53 = (s5.s5_3_tpSplit === true) && (__clampTP(s5.s5_3_tpCount) > 1);
+  if (!split53){
+    __emitSUB53(s5);
+  } else {
+    var c53 = __clampTP(s5.s5_3_tpCount);
+    var ex53 = Array.isArray(s5.s5_3_extraPkgs) ? s5.s5_3_extraPkgs : [];
+    for (var w53 = 0; w53 < c53; w53++){
+      parts.push('tphead:Tender Package ' + (w53 + 1));
+      __emitSUB53(w53 === 0 ? s5 : ex53[w53 - 1]);
+    }
   }
   parts.push('The full submittal log is distributed at the project team biweekly meetings and can be made available upon request.');
   return parts.join('\n');
 }
+
 
 function __migrateLegacy5Override() {
   __ensureSection5State();
@@ -3829,127 +3809,157 @@ function deleteSection5Permit(idx) {
   renderSection5Permits();
 }
 
-function renderSection5Rfis() {
+// --- 5.2 Requests for Information (per-table TP split) ---
+function __rfi_obj(i){ return (i === 0) ? state.section5 : state.section5.s5_2_extraPkgs[i - 1]; }
+function __rfi_path(i){ return (i === 0) ? 'state.section5' : ('state.section5.s5_2_extraPkgs[' + (i - 1) + ']'); }
+function __rfi_ensureExtras(count){
+  var ex = state.section5.s5_2_extraPkgs;
+  while (ex.length < count - 1) ex.push({ s5_2_submitted: '', s5_2_closed: '', s5_2_outstanding: '', s5_2_rfis: [] });
+}
+function __rfi_setSplit(on){ __ensureSection5State(); state.section5.s5_2_tpSplit = !!on; if (on) __rfi_ensureExtras(__clampTP(state.section5.s5_2_tpCount)); saveState(); renderSection5Rfis(); }
+function __rfi_setCount(n){ __ensureSection5State(); state.section5.s5_2_tpCount = __clampTP(n); __rfi_ensureExtras(state.section5.s5_2_tpCount); saveState(); renderSection5Rfis(); }
+function __rfi_blockHTML(i){
+  var o = __rfi_obj(i);
+  var pth = __rfi_path(i);
+  var rpth = pth + '.s5_2_rfis';
+  var inputStyle = 'padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:var(--surface); color:var(--text); font-size:12px; box-sizing:border-box;';
+  var h = '<div style="display:flex; gap:14px; margin-bottom:14px;">';
+  h += '<div style="flex:1;"><label>RFIs Submitted This Month</label><input type="text" placeholder="e.g. 10" value="' + (o.s5_2_submitted || '').replace(/"/g, '&quot;') + '" style="font-weight:700; width:100%; ' + inputStyle + '" oninput="' + pth + '.s5_2_submitted = this.value; saveState(); __updateSection52Preview(' + i + ');"></div>';
+  h += '<div style="flex:1;"><label>RFIs Closed This Month</label><input type="text" placeholder="e.g. 9" value="' + (o.s5_2_closed || '').replace(/"/g, '&quot;') + '" style="font-weight:700; width:100%; ' + inputStyle + '" oninput="' + pth + '.s5_2_closed = this.value; saveState(); __updateSection52Preview(' + i + ');"></div>';
+  h += '<div style="flex:1;"><label>Currently Outstanding RFIs</label><input type="text" placeholder="e.g. 2" value="' + (o.s5_2_outstanding || '').replace(/"/g, '&quot;') + '" style="font-weight:700; width:100%; ' + inputStyle + '" oninput="' + pth + '.s5_2_outstanding = this.value; saveState(); __updateSection52Preview(' + i + ');"><div style="font-size:10px; color:var(--text-muted); margin-top:2px;">If left blank, falls back to RFI list count (<span id="s5_2-list-count-p' + i + '">0</span>)</div></div>';
+  h += '</div>';
+  h += '<div style="padding:10px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; font-size:12px; color:var(--text-dim); line-height:1.5; margin-bottom:14px;"><div style="font-size:10px; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-muted); margin-bottom:4px;">Preview (this is what will export):</div><span id="s5_2-preview-p' + i + '"></span></div>';
+  h += '<hr class="divider"><div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700; letter-spacing:0.6px; margin-bottom:8px;">Outstanding RFI List</div>';
+  h += '<p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Each row exports as a numbered line with a color-coded priority badge. Red=HIGH, Orange=MEDIUM, Green=LOW.</p>';
+  var rfis = Array.isArray(o.s5_2_rfis) ? o.s5_2_rfis : [];
+  if (rfis.length === 0){
+    h += '<p style="font-size:12px; color:var(--text-muted); font-style:italic;">No outstanding RFIs. Click the button below to add one.</p>';
+  } else {
+    for (var idx = 0; idx < rfis.length; idx++){
+      var r = rfis[idx];
+      var idVal = (r.id || '').replace(/"/g, '&quot;');
+      var descVal = (r.description || '').replace(/"/g, '&quot;');
+      var pri = (r.priority || 'LOW').toUpperCase();
+      h += '<div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">'
+        + '<div style="flex:0 0 32px; color:var(--text-dim); font-weight:700; text-align:right;">' + (idx + 1) + '.</div>'
+        + '<input type="text" placeholder="RFI #" value="' + idVal + '" style="flex:0 0 80px; ' + inputStyle + '" oninput="' + rpth + '[' + idx + '].id = this.value; saveState();">'
+        + '<input type="text" placeholder="RFI description" value="' + descVal + '" style="flex:1; ' + inputStyle + '" oninput="' + rpth + '[' + idx + '].description = this.value; saveState();">'
+        + '<select style="flex:0 0 100px; ' + inputStyle + '" onchange="' + rpth + '[' + idx + '].priority = this.value; saveState(); renderSection5Rfis();">'
+        + '<option value="HIGH"' + (pri === 'HIGH' ? ' selected' : '') + '>HIGH</option>'
+        + '<option value="MEDIUM"' + (pri === 'MEDIUM' ? ' selected' : '') + '>MEDIUM</option>'
+        + '<option value="LOW"' + (pri === 'LOW' ? ' selected' : '') + '>LOW</option>'
+        + '</select>'
+        + '<div style="flex:0 0 14px; height:14px; border-radius:3px; background:' + (pri === 'HIGH' ? '#ff6b6b' : (pri === 'MEDIUM' ? '#ffa500' : '#92d050')) + ';"></div>'
+        + '<button type="button" onclick="deleteSection5Rfi(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>'
+        + '</div>';
+    }
+  }
+  h += '<button type="button" class="btn btn-secondary btn-sm" onclick="addSection5Rfi(' + i + ')" style="margin-top:10px; margin-bottom:4px;">+ Add RFI</button>';
+  return h;
+}
+function renderSection5Rfis(){
   __ensureSection5State();
-  const c = document.getElementById('s5_2-rfis-container');
-  if (!c) return;
-  c.innerHTML = '';
-  if (state.section5.s5_2_rfis.length === 0) {
-    c.innerHTML = '<p style="font-size:12px; color:var(--text-muted); font-style:italic;">No outstanding RFIs. Click "+ Add RFI" to add one.</p>';
-    __updateSection52Preview();
+  var toggleC = document.getElementById('s5_2-split-toggle');
+  if (toggleC) toggleC.innerHTML = __tpToggleHTML(!!state.section5.s5_2_tpSplit, state.section5.s5_2_tpCount, '__rfi_setSplit', '__rfi_setCount');
+  var body = document.getElementById('s5_2-body');
+  if (!body) return;
+  var split = !!state.section5.s5_2_tpSplit;
+  var count = split ? __clampTP(state.section5.s5_2_tpCount) : 1;
+  __rfi_ensureExtras(count);
+  var html = '';
+  for (var i = 0; i < count; i++){
+    if (split) html += __tpLabelHTML(i);
+    html += __rfi_blockHTML(i);
+  }
+  body.innerHTML = html;
+  for (var k = 0; k < count; k++) __updateSection52Preview(k);
+}
+function addSection5Rfi(i){ __ensureSection5State(); if (i === undefined || i === null) i = 0; __rfi_obj(i).s5_2_rfis.push({ id: '', description: '', priority: 'LOW' }); if (typeof saveState === 'function') saveState(); renderSection5Rfis(); }
+function deleteSection5Rfi(i, idx){ __ensureSection5State(); if (idx === undefined){ idx = i; i = 0; } __rfi_obj(i).s5_2_rfis.splice(idx, 1); if (typeof saveState === 'function') saveState(); renderSection5Rfis(); }
+function __updateSection52Preview(i){
+  __ensureSection5State();
+  if (i === undefined || i === null){
+    var cnt = state.section5.s5_2_tpSplit ? __clampTP(state.section5.s5_2_tpCount) : 1;
+    for (var z = 0; z < cnt; z++) __updateSection52Preview(z);
     return;
   }
-  state.section5.s5_2_rfis.forEach((r, idx) => {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex; gap:8px; align-items:center; margin-bottom:8px;';
-    const idVal = (r.id || '').replace(/"/g, '&quot;');
-    const descVal = (r.description || '').replace(/"/g, '&quot;');
-    const pri = (r.priority || 'LOW').toUpperCase();
-    const inputStyle = 'padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:var(--surface); color:var(--text); font-size:12px; box-sizing:border-box;';
-    wrap.innerHTML =
-      '<div style="flex:0 0 32px; color:var(--text-dim); font-weight:700; text-align:right;">' + (idx + 1) + '.</div>' +
-      '<input type="text" placeholder="RFI #" value="' + idVal + '" style="flex:0 0 80px; ' + inputStyle + '" ' +
-        'oninput="state.section5.s5_2_rfis[' + idx + '].id = this.value; saveState();">' +
-      '<input type="text" placeholder="RFI description" value="' + descVal + '" style="flex:1; ' + inputStyle + '" ' +
-        'oninput="state.section5.s5_2_rfis[' + idx + '].description = this.value; saveState();">' +
-      '<select style="flex:0 0 100px; ' + inputStyle + '" ' +
-        'onchange="state.section5.s5_2_rfis[' + idx + '].priority = this.value; saveState(); renderSection5Rfis();">' +
-        '<option value="HIGH"' + (pri === 'HIGH' ? ' selected' : '') + '>HIGH</option>' +
-        '<option value="MEDIUM"' + (pri === 'MEDIUM' ? ' selected' : '') + '>MEDIUM</option>' +
-        '<option value="LOW"' + (pri === 'LOW' ? ' selected' : '') + '>LOW</option>' +
-      '</select>' +
-      '<div style="flex:0 0 14px; height:14px; border-radius:3px; background:' +
-        (pri === 'HIGH' ? '#ff6b6b' : (pri === 'MEDIUM' ? '#ffa500' : '#92d050')) + ';"></div>' +
-      '<button type="button" onclick="deleteSection5Rfi(' + idx + ')" ' +
-        'style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">\u00d7</button>';
-    c.appendChild(wrap);
-  });
-  __updateSection52Preview();
-}
-function addSection5Rfi() {
-  __ensureSection5State();
-  state.section5.s5_2_rfis.push({ id: '', description: '', priority: 'LOW' });
-  if (typeof saveState === 'function') saveState();
-  renderSection5Rfis();
-}
-function deleteSection5Rfi(idx) {
-  __ensureSection5State();
-  state.section5.s5_2_rfis.splice(idx, 1);
-  if (typeof saveState === 'function') saveState();
-  renderSection5Rfis();
-}
-function __updateSection52Preview() {
-  __ensureSection5State();
-  const p = document.getElementById('s5_2-preview');
-  const listCountSpan = document.getElementById('s5_2-list-count');
-  if (!p && !listCountSpan) return;
-  const month = (state.settings && state.settings.month) ? state.settings.month : '[month]';
-  // Round 11: show preview using same number-to-words helper as export
-  const sub = __sec5NumFormat(state.section5.s5_2_submitted);
-  const cls = __sec5NumFormat(state.section5.s5_2_closed);
-  const listCount = state.section5.s5_2_rfis.length;
-  const outRaw = (state.section5.s5_2_outstanding || '').trim();
-  const outNum = outRaw !== '' ? outRaw : String(listCount);
-  const out = __sec5NumFormat(outNum);
-  if (listCountSpan) listCountSpan.textContent = listCount;
-  if (p) {
-    p.innerHTML = 'There were <strong style="color:var(--yellow);">' + sub + '</strong> RFIs submitted in <strong style="color:var(--accent);">' + month + '</strong>, <strong style="color:var(--yellow);">' + cls + '</strong> of them has been closed. There is currently <strong style="color:var(--yellow);">' + out + '</strong> outstanding RFIs.';
-  }
+  var o = __rfi_obj(i);
+  var p = document.getElementById('s5_2-preview-p' + i);
+  var lc = document.getElementById('s5_2-list-count-p' + i);
+  var month = (state.settings && state.settings.month) ? state.settings.month : '[month]';
+  var sub = __sec5NumFormat(o.s5_2_submitted);
+  var cls = __sec5NumFormat(o.s5_2_closed);
+  var listCount = (Array.isArray(o.s5_2_rfis) ? o.s5_2_rfis.length : 0);
+  var outRaw = (o.s5_2_outstanding || '').trim();
+  var out = __sec5NumFormat(outRaw !== '' ? outRaw : String(listCount));
+  if (lc) lc.textContent = listCount;
+  if (p) p.innerHTML = 'There were <strong style="color:var(--yellow);">' + sub + '</strong> RFIs submitted in <strong style="color:var(--accent);">' + month + '</strong>, <strong style="color:var(--yellow);">' + cls + '</strong> of them has been closed. There is currently <strong style="color:var(--yellow);">' + out + '</strong> outstanding RFIs.';
 }
 
-function renderSection5Counts() {
-  __ensureSection5State();
-  const tb = document.getElementById('s5_3-counts-tbody');
-  if (!tb) return;
-  tb.innerHTML = '';
-  // Map status keys → swatch hex (browser visualization of doc color)
-  const swatch = {
-    REVIEWED: '#92D050',
-    WAITING_ON_TRADE_ON_TIME: 'transparent',
-    WAITING_ON_TRADE_OVERDUE: '#FABF8F',
-    WAITING_ON_CONSULTANT_ON_TIME: '#DCE6F1',
-    WAITING_ON_CONSULTANT_OVERDUE: '#FABEBF',
-    REVISE_AND_RESUBMIT: '#FFFF99',
-    TOTAL: 'transparent',
-    AVG_CONSULTANT_TURNAROUND: 'transparent'  // round 11
-  };
-  // Round 11: bold Total + Average rows in UI to mirror export styling
-  const boldRows = new Set(['TOTAL', 'AVG_CONSULTANT_TURNAROUND']);
-  const inputStyle = 'width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:var(--surface); color:var(--text); font-size:12px; box-sizing:border-box; text-align:right;';
-  __SECTION5_STATUS_ROWS.forEach((row) => {
-    const tr = document.createElement('tr');
-    const val = state.section5.s5_3_counts[row.key] || '0';
-    const sw = swatch[row.key];
-    const labelStyle = 'padding:6px 10px; border:1px solid var(--border); color:' + (sw === 'transparent' ? 'var(--text)' : '#1a1d27') + '; background:' + (sw === 'transparent' ? 'var(--surface2)' : sw) + '; font-weight:' + (boldRows.has(row.key) ? '700' : '500') + ';';
-    if (row.key === 'TOTAL') {
-      tr.innerHTML =
-        '<td style="' + labelStyle + '">' + row.label + '</td>' +
-        '<td id="s5_3-total-cell" style="padding:6px 8px; border:1px solid var(--border); text-align:right; font-weight:700;">' + __sec5TotalCount(state.section5.s5_3_counts) + '</td>';
+// --- 5.3 Submittals (per-table TP split) ---
+function __sub_obj(i){ return (i === 0) ? state.section5 : state.section5.s5_3_extraPkgs[i - 1]; }
+function __sub_path(i){ return (i === 0) ? 'state.section5' : ('state.section5.s5_3_extraPkgs[' + (i - 1) + ']'); }
+function __sub_ensureExtras(count){
+  var ex = state.section5.s5_3_extraPkgs;
+  while (ex.length < count - 1){ var cc = {}; for (var q = 0; q < __SECTION5_STATUS_ROWS.length; q++) cc[__SECTION5_STATUS_ROWS[q].key] = '0'; ex.push({ s5_3_outstandingDesc: '', s5_3_counts: cc }); }
+}
+function __sub_setSplit(on){ __ensureSection5State(); state.section5.s5_3_tpSplit = !!on; if (on) __sub_ensureExtras(__clampTP(state.section5.s5_3_tpCount)); saveState(); renderSection53(); }
+function __sub_setCount(n){ __ensureSection5State(); state.section5.s5_3_tpCount = __clampTP(n); __sub_ensureExtras(state.section5.s5_3_tpCount); saveState(); renderSection53(); }
+function __sec5RefreshTotalP(i){
+  var o = __sub_obj(i); if (!o) return;
+  var cell = document.getElementById('s5_3-total-cell-p' + i);
+  if (cell) cell.textContent = __sec5TotalCount(o.s5_3_counts);
+}
+function __sub_blockHTML(i){
+  var o = __sub_obj(i);
+  var pth = __sub_path(i);
+  var descId = 's5_3-outstanding-desc-p' + i;
+  var h = '<label for="' + descId + '">Description/summary of outstanding submittals'
+    + '<button type="button" class="btn btn-secondary btn-sm" style="float:right; padding:2px 8px; font-size:11px;" onclick="openCopilotHelp(\'' + descId + '\', \'5.3 Submittals — outstanding summary\', \'Write 1-2 sentences describing the current submittal landscape for the project this month. Mention any bottlenecks, consultant turnaround concerns, or high-priority items pending review. Third-person, Bockstael voice, professional tone.\')">🤖 Copilot help</button></label>';
+  h += '<textarea id="' + descId + '" rows="3" oninput="' + pth + '.s5_3_outstandingDesc = this.value; saveState();" placeholder="Brief summary of outstanding submittals...">' + (o.s5_3_outstandingDesc || '').replace(/</g, '&lt;') + '</textarea>';
+  h += '<hr class="divider" style="margin-top:18px;"><div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700; letter-spacing:0.6px; margin-bottom:8px;">Submittal Status Counts</div>';
+  h += '<p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Enter the count for each status. Colors match the template export.</p>';
+  h += '<table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:var(--surface2);"><th style="padding:6px 10px; text-align:left; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; border-bottom:1px solid var(--border);">Status</th><th style="padding:6px 10px; width:120px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; border-bottom:1px solid var(--border);">Count</th></tr></thead><tbody>';
+  var swatch = { REVIEWED: '#92D050', WAITING_ON_TRADE_ON_TIME: 'transparent', WAITING_ON_TRADE_OVERDUE: '#FABF8F', WAITING_ON_CONSULTANT_ON_TIME: '#DCE6F1', WAITING_ON_CONSULTANT_OVERDUE: '#FABEBF', REVISE_AND_RESUBMIT: '#FFFF99', TOTAL: 'transparent', AVG_CONSULTANT_TURNAROUND: 'transparent' };
+  var boldRows = { TOTAL: 1, AVG_CONSULTANT_TURNAROUND: 1 };
+  var inputStyle = 'width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:var(--surface); color:var(--text); font-size:12px; box-sizing:border-box; text-align:right;';
+  var counts = o.s5_3_counts || {};
+  for (var r = 0; r < __SECTION5_STATUS_ROWS.length; r++){
+    var row = __SECTION5_STATUS_ROWS[r];
+    var val = (counts[row.key] || '0');
+    var sw = swatch[row.key];
+    var labelStyle = 'padding:6px 10px; border:1px solid var(--border); color:' + (sw === 'transparent' ? 'var(--text)' : '#1a1d27') + '; background:' + (sw === 'transparent' ? 'var(--surface2)' : sw) + '; font-weight:' + (boldRows[row.key] ? '700' : '500') + ';';
+    if (row.key === 'TOTAL'){
+      h += '<tr><td style="' + labelStyle + '">' + row.label + '</td><td id="s5_3-total-cell-p' + i + '" style="padding:6px 8px; border:1px solid var(--border); text-align:right; font-weight:700;">' + __sec5TotalCount(counts) + '</td></tr>';
     } else {
-      tr.innerHTML =
-        '<td style="' + labelStyle + '">' + row.label + '</td>' +
-        '<td style="padding:6px; border:1px solid var(--border);"><input type="text" value="' + val + '" style="' + inputStyle + '" ' +
-          'oninput="state.section5.s5_3_counts[\'' + row.key + '\'] = this.value; saveState(); __sec5RefreshTotal();"></td>';
+      h += '<tr><td style="' + labelStyle + '">' + row.label + '</td><td style="padding:6px; border:1px solid var(--border);"><input type="text" value="' + ('' + val).replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '.s5_3_counts[\'' + row.key + '\'] = this.value; saveState(); __sec5RefreshTotalP(' + i + ');"></td></tr>';
     }
-    tb.appendChild(tr);
-  });
+  }
+  h += '</tbody></table>';
+  return h;
+}
+function renderSection53(){
+  __ensureSection5State();
+  var toggleC = document.getElementById('s5_3-split-toggle');
+  if (toggleC) toggleC.innerHTML = __tpToggleHTML(!!state.section5.s5_3_tpSplit, state.section5.s5_3_tpCount, '__sub_setSplit', '__sub_setCount');
+  var body = document.getElementById('s5_3-body');
+  if (!body) return;
+  var split = !!state.section5.s5_3_tpSplit;
+  var count = split ? __clampTP(state.section5.s5_3_tpCount) : 1;
+  __sub_ensureExtras(count);
+  var html = '';
+  for (var i = 0; i < count; i++){
+    if (split) html += __tpLabelHTML(i);
+    html += __sub_blockHTML(i);
+  }
+  body.innerHTML = html;
 }
 
 function populateSection5UI() {
   __ensureSection5State();
-  const sub = document.getElementById('s5_2-submitted');
-  if (sub) sub.value = state.section5.s5_2_submitted || '';
-  const cls = document.getElementById('s5_2-closed');
-  if (cls) cls.value = state.section5.s5_2_closed || '';
-  // Round 11: outstanding is now editable
-  const outInp = document.getElementById('s5_2-outstanding');
-  if (outInp) outInp.value = state.section5.s5_2_outstanding || '';
-  const desc = document.getElementById('s5_3-outstanding-desc');
-  if (desc) desc.value = state.section5.s5_3_outstandingDesc || '';
   renderSection5Permits();
   renderSection5Rfis();
-  renderSection5Counts();
-  __updateSection52Preview();
+  renderSection53();
 }
 
 // ============================================================
@@ -4002,7 +4012,15 @@ function __defaultSection6State() {
     s6_3_anticipated: [],
     s6_4_allowances: [],
     s6_4_hasNotes: false,
-    s6_5_hasContingency: false
+    s6_4_tpSplit: false,
+    s6_4_tpCount: 2,
+    s6_4_extraPkgs: [],
+    s6_5_hasContingency: false,
+    s6_5_tpSplit: false,
+    s6_5_tpCount: 2,
+    s6_1_tpSplit: false, s6_1_tpCount: 2, s6_1_extraPkgs: [],
+    s6_2_tpSplit: false, s6_2_tpCount: 2, s6_2_extraPkgs: [],
+    s6_3_tpSplit: false, s6_3_tpCount: 2, s6_3_extraPkgs: []
   };
 }
 function __ensureSection6State() {
@@ -4021,6 +4039,24 @@ function __ensureSection6State() {
   if (!Array.isArray(state.section6.s6_4_allowances)) state.section6.s6_4_allowances = [];
   if (typeof state.section6.s6_4_hasNotes !== 'boolean') state.section6.s6_4_hasNotes = false;
   if (typeof state.section6.s6_5_hasContingency !== 'boolean') state.section6.s6_5_hasContingency = false;
+  if (typeof state.section6.s6_4_tpSplit !== 'boolean') state.section6.s6_4_tpSplit = false;
+  var __c64 = parseInt(state.section6.s6_4_tpCount); if (isNaN(__c64) || __c64 < 2) __c64 = 2; if (__c64 > 8) __c64 = 8; state.section6.s6_4_tpCount = __c64;
+  if (!Array.isArray(state.section6.s6_4_extraPkgs)) state.section6.s6_4_extraPkgs = [];
+  for (var __ei = 0; __ei < state.section6.s6_4_extraPkgs.length; __ei++){ if (!Array.isArray(state.section6.s6_4_extraPkgs[__ei])) state.section6.s6_4_extraPkgs[__ei] = []; }
+  if (typeof state.section6.s6_5_tpSplit !== 'boolean') state.section6.s6_5_tpSplit = false;
+  var __c65 = parseInt(state.section6.s6_5_tpCount); if (isNaN(__c65) || __c65 < 2) __c65 = 2; if (__c65 > 8) __c65 = 8; state.section6.s6_5_tpCount = __c65;
+  if (typeof state.section6.s6_1_tpSplit !== 'boolean') state.section6.s6_1_tpSplit = false;
+  var __c61 = parseInt(state.section6.s6_1_tpCount); if (isNaN(__c61) || __c61 < 2) __c61 = 2; if (__c61 > 8) __c61 = 8; state.section6.s6_1_tpCount = __c61;
+  if (!Array.isArray(state.section6.s6_1_extraPkgs)) state.section6.s6_1_extraPkgs = [];
+  for (var __i1 = 0; __i1 < state.section6.s6_1_extraPkgs.length; __i1++){ var __p1 = state.section6.s6_1_extraPkgs[__i1]; if (!__p1 || typeof __p1 !== 'object'){ __p1 = {}; state.section6.s6_1_extraPkgs[__i1] = __p1; } if (!__p1.s6_1_changeOrderLog || typeof __p1.s6_1_changeOrderLog !== 'object'){ var __co1 = {}; for (var __q1 = 0; __q1 < __SECTION6_CO_ROWS.length; __q1++) __co1[__SECTION6_CO_ROWS[__q1].key] = { total: '', value: '', additionalDays: '' }; __p1.s6_1_changeOrderLog = __co1; } }
+  if (typeof state.section6.s6_2_tpSplit !== 'boolean') state.section6.s6_2_tpSplit = false;
+  var __c62 = parseInt(state.section6.s6_2_tpCount); if (isNaN(__c62) || __c62 < 2) __c62 = 2; if (__c62 > 8) __c62 = 8; state.section6.s6_2_tpCount = __c62;
+  if (!Array.isArray(state.section6.s6_2_extraPkgs)) state.section6.s6_2_extraPkgs = [];
+  for (var __i2 = 0; __i2 < state.section6.s6_2_extraPkgs.length; __i2++){ if (!Array.isArray(state.section6.s6_2_extraPkgs[__i2])) state.section6.s6_2_extraPkgs[__i2] = []; }
+  if (typeof state.section6.s6_3_tpSplit !== 'boolean') state.section6.s6_3_tpSplit = false;
+  var __c63 = parseInt(state.section6.s6_3_tpCount); if (isNaN(__c63) || __c63 < 2) __c63 = 2; if (__c63 > 8) __c63 = 8; state.section6.s6_3_tpCount = __c63;
+  if (!Array.isArray(state.section6.s6_3_extraPkgs)) state.section6.s6_3_extraPkgs = [];
+  for (var __i3 = 0; __i3 < state.section6.s6_3_extraPkgs.length; __i3++){ if (!Array.isArray(state.section6.s6_3_extraPkgs[__i3])) state.section6.s6_3_extraPkgs[__i3] = []; }
 }
 
 // --- Builder ---
@@ -4030,80 +4066,127 @@ function __buildSection6TSV(s6) {
 
   // ===== 6.1 Current Change Order Log =====
   parts.push('6.1\tCurrent Change Order Log');
-  parts.push('\tTotal\tValue\tAdditional Days');
-  const co = s6.s6_1_changeOrderLog || {};
-  let totalSum = 0, valueSum = 0, daysSum = 0;
-  for (const r of __SECTION6_CO_ROWS) {
-    const row = co[r.key] || { total:'', value:'', additionalDays:'' };
-    const tNum = __sec6ParseInt(row.total);
-    const vNum = __sec6ParseCurrency(row.value);
-    const dNum = __sec6ParseInt(row.additionalDays);
-    totalSum += tNum; valueSum += vNum; daysSum += dNum;
-    parts.push(r.label + '\t' + (row.total || '0') + '\t' + (row.value || '\$0.00') + '\t' + (row.additionalDays || '0'));
+  function __emitCO61(co){
+    parts.push('\tTotal\tValue\tAdditional Days');
+    co = co || {};
+    var tS = 0, vS = 0, dS = 0;
+    for (var r = 0; r < __SECTION6_CO_ROWS.length; r++){
+      var rr = __SECTION6_CO_ROWS[r];
+      var row = co[rr.key] || { total: '', value: '', additionalDays: '' };
+      tS += __sec6ParseInt(row.total); vS += __sec6ParseCurrency(row.value); dS += __sec6ParseInt(row.additionalDays);
+      parts.push(rr.label + '\t' + (row.total || '0') + '\t' + (row.value || '$0.00') + '\t' + (row.additionalDays || '0'));
+    }
+    parts.push('Total Changes\t' + tS + '\t' + __sec6FormatCurrency(vS) + '\t' + dS);
   }
-  parts.push('Total Changes\t' + totalSum + '\t' + __sec6FormatCurrency(valueSum) + '\t' + daysSum);
+  var split61 = (s6.s6_1_tpSplit === true) && (__clampTP(s6.s6_1_tpCount) > 1);
+  if (!split61){
+    __emitCO61(s6.s6_1_changeOrderLog);
+  } else {
+    var c61 = __clampTP(s6.s6_1_tpCount);
+    var ex61 = Array.isArray(s6.s6_1_extraPkgs) ? s6.s6_1_extraPkgs : [];
+    for (var p1 = 0; p1 < c61; p1++){
+      parts.push('tphead:Tender Package ' + (p1 + 1));
+      __emitCO61(p1 === 0 ? s6.s6_1_changeOrderLog : (ex61[p1 - 1] || {}).s6_1_changeOrderLog);
+    }
+  }
   parts.push('The full change order log will be made available upon request.');
 
   // ===== 6.2 Change in Process =====
   parts.push('6.2\tChange in Process');
-  const inproc = Array.isArray(s6.s6_2_inProcess) ? s6.s6_2_inProcess : [];
-  const nonEmptyInproc = inproc.map(x => x && (x.description || '').trim()).filter(Boolean);
-  if (nonEmptyInproc.length === 0) {
-    parts.push('bh:[PM: List CCNs in process here as bulleted items after export.]');
+  function __emitIP62(arr){
+    var ne = (Array.isArray(arr) ? arr : []).map(function(x){ return x && (x.description || '').trim(); }).filter(Boolean);
+    if (ne.length === 0){ parts.push('bh:[PM: List CCNs in process here as bulleted items after export.]'); }
+    else { for (var k = 0; k < ne.length; k++) parts.push('• ' + ne[k]); }
+  }
+  var split62 = (s6.s6_2_tpSplit === true) && (__clampTP(s6.s6_2_tpCount) > 1);
+  if (!split62){
+    __emitIP62(s6.s6_2_inProcess);
   } else {
-    for (const d of nonEmptyInproc) parts.push('• ' + d);
+    var c62 = __clampTP(s6.s6_2_tpCount);
+    var ex62 = Array.isArray(s6.s6_2_extraPkgs) ? s6.s6_2_extraPkgs : [];
+    for (var p2 = 0; p2 < c62; p2++){
+      parts.push('tphead:Tender Package ' + (p2 + 1));
+      __emitIP62(p2 === 0 ? s6.s6_2_inProcess : ex62[p2 - 1]);
+    }
   }
 
   // ===== 6.3 Anticipated Changes =====
   parts.push('6.3\tAnticipated Changes');
-  parts.push('Change documentation is anticipated for the following items:');
-  const ant = Array.isArray(s6.s6_3_anticipated) ? s6.s6_3_anticipated : [];
-  const nonEmptyAnt = ant.map(x => x && (x.description || '').trim()).filter(Boolean);
-  if (nonEmptyAnt.length === 0) {
-    parts.push('bh:[PM: Add anticipated change items here.]');
+  function __emitAN63(arr){
+    parts.push('Change documentation is anticipated for the following items:');
+    var ne = (Array.isArray(arr) ? arr : []).map(function(x){ return x && (x.description || '').trim(); }).filter(Boolean);
+    if (ne.length === 0){ parts.push('bh:[PM: Add anticipated change items here.]'); }
+    else { for (var k = 0; k < ne.length; k++) parts.push('• ' + ne[k]); }
+  }
+  var split63 = (s6.s6_3_tpSplit === true) && (__clampTP(s6.s6_3_tpCount) > 1);
+  if (!split63){
+    __emitAN63(s6.s6_3_anticipated);
   } else {
-    for (const d of nonEmptyAnt) parts.push('\u2022 ' + d);
+    var c63 = __clampTP(s6.s6_3_tpCount);
+    var ex63 = Array.isArray(s6.s6_3_extraPkgs) ? s6.s6_3_extraPkgs : [];
+    for (var p3 = 0; p3 < c63; p3++){
+      parts.push('tphead:Tender Package ' + (p3 + 1));
+      __emitAN63(p3 === 0 ? s6.s6_3_anticipated : ex63[p3 - 1]);
+    }
   }
 
   // ===== 6.4 Status of Cash Allowances =====
   parts.push('6.4\tStatus of Cash Allowances');
-  const hasNotes64 = s6.s6_4_hasNotes === true;
-  const allow = Array.isArray(s6.s6_4_allowances) ? s6.s6_4_allowances : [];
-  const nonEmptyAllow = allow.filter(a => a && (
-    (a.description || '').trim() ||
-    (a.contractAmount || '').trim() ||
-    (a.consumed || '').trim() ||
-    (a.notes || '').trim()
-  ));
-  parts.push('Description\tContract Amount\tConsumed To Date\tBalance Remaining' + (hasNotes64 ? '\tNotes' : ''));
-  if (nonEmptyAllow.length === 0) {
-    parts.push('[PM: Add cash allowance rows]\t \t \t ' + (hasNotes64 ? '\t ' : ''));
-  } else {
-    let ctrSum = 0, conSum = 0, balSum = 0;
-    for (const a of nonEmptyAllow) {
-      const ctrN = __sec6ParseCurrency(a.contractAmount);
-      const conN = __sec6ParseCurrency(a.consumed);
-      const balN = ctrN - conN;
+  var hasNotes64 = s6.s6_4_hasNotes === true;
+  function __emitCA64(arr){
+    var ne = (Array.isArray(arr) ? arr : []).filter(function(a){ return a && ((a.description||'').trim() || (a.contractAmount||'').trim() || (a.consumed||'').trim() || (a.notes||'').trim()); });
+    parts.push('Description\tContract Amount\tConsumed To Date\tBalance Remaining' + (hasNotes64 ? '\tNotes' : ''));
+    if (ne.length === 0){
+      parts.push('[PM: Add cash allowance rows]\t \t \t ' + (hasNotes64 ? '\t ' : ''));
+      return;
+    }
+    var ctrSum = 0, conSum = 0, balSum = 0;
+    for (var k = 0; k < ne.length; k++){
+      var a = ne[k];
+      var ctrN = __sec6ParseCurrency(a.contractAmount);
+      var conN = __sec6ParseCurrency(a.consumed);
+      var balN = ctrN - conN;
       ctrSum += ctrN; conSum += conN; balSum += balN;
       parts.push(
-        ((a.description || '').trim() || ' ') + '\t' +
-        (__moneyFmt(a.contractAmount) || '\$0.00') + '\t' +
-        (__moneyFmt(a.consumed) || '\$0.00') + '\t' +
+        ((a.description||'').trim() || ' ') + '\t' +
+        (__moneyFmt(a.contractAmount) || '$0.00') + '\t' +
+        (__moneyFmt(a.consumed) || '$0.00') + '\t' +
         __sec6FormatCurrency(balN) +
-        (hasNotes64 ? '\t' + ((a.notes || '').trim() || ' ') : '')
+        (hasNotes64 ? '\t' + ((a.notes||'').trim() || ' ') : '')
       );
     }
     parts.push('TOTAL\t' + __sec6FormatCurrency(ctrSum) + '\t' + __sec6FormatCurrency(conSum) + '\t' + __sec6FormatCurrency(balSum) + (hasNotes64 ? '\t ' : ''));
+  }
+  var split64 = (s6.s6_4_tpSplit === true) && (__clampTP(s6.s6_4_tpCount) > 1);
+  if (!split64){
+    __emitCA64(s6.s6_4_allowances);
+  } else {
+    var cnt64 = __clampTP(s6.s6_4_tpCount);
+    var extras64 = Array.isArray(s6.s6_4_extraPkgs) ? s6.s6_4_extraPkgs : [];
+    for (var pi = 0; pi < cnt64; pi++){
+      parts.push('tphead:Tender Package ' + (pi + 1));
+      __emitCA64(pi === 0 ? s6.s6_4_allowances : extras64[pi - 1]);
+    }
   }
 
   // ===== 6.5 Status of Contingency (checkbox-controlled placeholder) =====
   if (s6.s6_5_hasContingency === true) {
     parts.push('6.5\tStatus of Contingency');
-    parts.push('bh:[PM: Insert project-specific contingency table here per project format.]');
+    var split65 = (s6.s6_5_tpSplit === true) && (__clampTP(s6.s6_5_tpCount) > 1);
+    if (!split65){
+      parts.push('bh:[PM: Insert project-specific contingency table here per project format.]');
+    } else {
+      var cnt65 = __clampTP(s6.s6_5_tpCount);
+      for (var qi = 0; qi < cnt65; qi++){
+        parts.push('tphead:Tender Package ' + (qi + 1));
+        parts.push('bh:[PM: Insert project-specific contingency table for Tender Package ' + (qi + 1) + ' here.]');
+      }
+    }
   }
 
   return parts.join('\n');
 }
+
 
 function __migrateLegacy6Override() {
   __ensureSection6State();
@@ -4111,238 +4194,331 @@ function __migrateLegacy6Override() {
 }
 
 // --- 6.1 Change Order Log entry table ---
-function renderSection61ChangeOrder() {
-  __ensureSection6State();
-  const tb = document.getElementById('s6_1-changeorder-tbody');
-  if (!tb) return;
-  tb.innerHTML = '';
-  const co = state.section6.s6_1_changeOrderLog;
-  const cellStyle = 'padding:3px; border:1px solid var(--border);';
-  const inputStyle = 'width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px; box-sizing:border-box; background:var(--surface); color:var(--text); text-align:right;';
-  for (const r of __SECTION6_CO_ROWS) {
-    const tr = document.createElement('tr');
-    const cur = co[r.key];
-    const labelStyle = 'padding:6px 10px; border:1px solid var(--border); background:#' + r.shade + '; color:#1a1d27; font-weight:600;';
-    tr.innerHTML =
-      '<td style="' + labelStyle + '">' + r.label + '</td>' +
-      '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.total || '').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" ' +
-        'oninput="state.section6.s6_1_changeOrderLog[\'' + r.key + '\'].total = this.value; saveState(); __updateSection61TotalRow();"></td>' +
-      '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + (cur.value || '').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" ' +
-        'oninput="state.section6.s6_1_changeOrderLog[\'' + r.key + '\'].value = this.value; saveState(); __updateSection61TotalRow();"></td>' +
-      '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.additionalDays || '').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" ' +
-        'oninput="state.section6.s6_1_changeOrderLog[\'' + r.key + '\'].additionalDays = this.value; saveState(); __updateSection61TotalRow();"></td>';
-    tb.appendChild(tr);
+// --- 6.1 Change Order Log (per-table TP split) ---
+function __co_obj(i){ return (i === 0) ? state.section6 : state.section6.s6_1_extraPkgs[i - 1]; }
+function __co_path(i){ return (i === 0) ? 'state.section6' : ('state.section6.s6_1_extraPkgs[' + (i - 1) + ']'); }
+function __co_ensureExtras(count){
+  var ex = state.section6.s6_1_extraPkgs;
+  while (ex.length < count - 1){
+    var co = {};
+    for (var q = 0; q < __SECTION6_CO_ROWS.length; q++) co[__SECTION6_CO_ROWS[q].key] = { total: '', value: '', additionalDays: '' };
+    ex.push({ s6_1_changeOrderLog: co });
   }
-  const totalTr = document.createElement('tr');
-  totalTr.id = 's6_1-total-row';
-  totalTr.innerHTML = '<td colspan="4" style="padding:8px; border:1px solid var(--border); background:var(--surface2);"></td>';
-  tb.appendChild(totalTr);
-  __updateSection61TotalRow();
 }
-function __updateSection61TotalRow() {
+function __co_setSplit(on){ __ensureSection6State(); state.section6.s6_1_tpSplit = !!on; if (on) __co_ensureExtras(__clampTP(state.section6.s6_1_tpCount)); saveState(); renderSection61ChangeOrder(); }
+function __co_setCount(n){ __ensureSection6State(); state.section6.s6_1_tpCount = __clampTP(n); __co_ensureExtras(state.section6.s6_1_tpCount); saveState(); renderSection61ChangeOrder(); }
+function __co_tableHTML(i){
+  var co = __co_obj(i).s6_1_changeOrderLog;
+  var pth = __co_path(i) + '.s6_1_changeOrderLog';
+  var cellStyle = 'padding:3px; border:1px solid var(--border);';
+  var inputStyle = 'width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px; box-sizing:border-box; background:var(--surface); color:var(--text); text-align:right;';
+  var thL = 'padding:6px 8px; text-align:left; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);';
+  var thR = 'padding:6px 8px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);';
+  var h = '<table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:var(--surface2);">'
+    + '<th style="' + thL + '"></th>'
+    + '<th style="' + thR + ' width:90px;">Total</th>'
+    + '<th style="' + thR + ' width:130px;">Value</th>'
+    + '<th style="' + thR + ' width:120px;">Add’l Days</th></tr></thead><tbody>';
+  for (var r = 0; r < __SECTION6_CO_ROWS.length; r++){
+    var row = __SECTION6_CO_ROWS[r];
+    var cur = co[row.key] || { total: '', value: '', additionalDays: '' };
+    var labelStyle = 'padding:6px 10px; border:1px solid var(--border); background:#' + row.shade + '; color:#1a1d27; font-weight:600;';
+    h += '<tr><td style="' + labelStyle + '">' + row.label + '</td>'
+      + '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.total || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].total = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
+      + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + (cur.value || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
+      + '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.additionalDays || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].additionalDays = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td></tr>';
+  }
+  h += '<tr id="s6_1-total-row-p' + i + '"><td colspan="4" style="padding:8px; border:1px solid var(--border); background:var(--surface2);"></td></tr>';
+  h += '</tbody></table>';
+  return h;
+}
+function renderSection61ChangeOrder(){
   __ensureSection6State();
-  const tr = document.getElementById('s6_1-total-row');
+  var toggleC = document.getElementById('s6_1-split-toggle');
+  if (toggleC) toggleC.innerHTML = __tpToggleHTML(!!state.section6.s6_1_tpSplit, state.section6.s6_1_tpCount, '__co_setSplit', '__co_setCount');
+  var body = document.getElementById('s6_1-body');
+  if (!body) return;
+  var split = !!state.section6.s6_1_tpSplit;
+  var count = split ? __clampTP(state.section6.s6_1_tpCount) : 1;
+  __co_ensureExtras(count);
+  var html = '';
+  for (var i = 0; i < count; i++){
+    if (split) html += __tpLabelHTML(i);
+    html += __co_tableHTML(i);
+  }
+  body.innerHTML = html;
+  for (var k = 0; k < count; k++) __updateSection61TotalRow(k);
+}
+function __updateSection61TotalRow(i){
+  __ensureSection6State();
+  if (i === undefined || i === null){
+    var cnt = state.section6.s6_1_tpSplit ? __clampTP(state.section6.s6_1_tpCount) : 1;
+    for (var z = 0; z < cnt; z++) __updateSection61TotalRow(z);
+    return;
+  }
+  var tr = document.getElementById('s6_1-total-row-p' + i);
   if (!tr) return;
-  const co = state.section6.s6_1_changeOrderLog;
-  let t = 0, v = 0, d = 0;
-  for (const r of __SECTION6_CO_ROWS) {
-    const cur = co[r.key];
+  var co = __co_obj(i).s6_1_changeOrderLog;
+  var t = 0, v = 0, d = 0;
+  for (var r = 0; r < __SECTION6_CO_ROWS.length; r++){
+    var cur = co[__SECTION6_CO_ROWS[r].key] || {};
     t += __sec6ParseInt(cur.total);
     v += __sec6ParseCurrency(cur.value);
     d += __sec6ParseInt(cur.additionalDays);
   }
-  const cellLabel = 'padding:6px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-weight:700;';
-  const cellVal   = 'padding:6px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--yellow); font-weight:700; text-align:right;';
-  tr.innerHTML =
-    '<td style="' + cellLabel + '">Total Changes</td>' +
-    '<td style="' + cellVal + '">' + t + '</td>' +
-    '<td style="' + cellVal + '">' + __sec6FormatCurrency(v) + '</td>' +
-    '<td style="' + cellVal + '">' + d + '</td>';
+  var cellLabel = 'padding:6px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-weight:700;';
+  var cellVal = 'padding:6px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--yellow); font-weight:700; text-align:right;';
+  tr.innerHTML = '<td style="' + cellLabel + '">Total Changes</td>'
+    + '<td style="' + cellVal + '">' + t + '</td>'
+    + '<td style="' + cellVal + '">' + __sec6FormatCurrency(v) + '</td>'
+    + '<td style="' + cellVal + '">' + d + '</td>';
 }
 
-// --- 6.2 Change in Process (Round 64: interactive list, mirrors 6.3) ---
-function renderSection6InProcess() {
-  __ensureSection6State();
-  const c = document.getElementById('s6_2-inprocess-container');
-  if (!c) return;
-  c.innerHTML = '';
-  if (state.section6.s6_2_inProcess.length === 0) {
-    c.innerHTML = '<p style="font-size:12px; color:var(--text-muted); font-style:italic;">No items yet. Click "+ Add Item" to add a change in process.</p>';
-    return;
+// --- 6.2 Change in Process (per-table TP split) ---
+function __ip_arr(i){ return (i === 0) ? state.section6.s6_2_inProcess : state.section6.s6_2_extraPkgs[i - 1]; }
+function __ip_path(i){ return (i === 0) ? 'state.section6.s6_2_inProcess' : ('state.section6.s6_2_extraPkgs[' + (i - 1) + ']'); }
+function __ip_ensureExtras(count){ var ex = state.section6.s6_2_extraPkgs; while (ex.length < count - 1) ex.push([]); }
+function __ip_setSplit(on){ __ensureSection6State(); state.section6.s6_2_tpSplit = !!on; if (on) __ip_ensureExtras(__clampTP(state.section6.s6_2_tpCount)); saveState(); renderSection6InProcess(); }
+function __ip_setCount(n){ __ensureSection6State(); state.section6.s6_2_tpCount = __clampTP(n); __ip_ensureExtras(state.section6.s6_2_tpCount); saveState(); renderSection6InProcess(); }
+function __ip_listHTML(i){
+  var arr = __ip_arr(i) || [];
+  var pth = __ip_path(i);
+  var h = '';
+  if (arr.length === 0){
+    h += '<p style="font-size:12px; color:var(--text-muted); font-style:italic;">No items yet. Click the button below to add a change in process.</p>';
+  } else {
+    for (var idx = 0; idx < arr.length; idx++){
+      var txtVal = (arr[idx].description || '').replace(/</g, '&lt;');
+      h += '<div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">'
+        + '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>'
+        + '<textarea rows="2" placeholder="Describe a change in process (e.g. CCN 031 - East Sidewalk)..." style="flex:1;" oninput="' + pth + '[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>'
+        + '<button type="button" onclick="deleteSection6InProcess(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>'
+        + '</div>';
+    }
   }
-  state.section6.s6_2_inProcess.forEach((it, idx) => {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;';
-    const txtId = 's6_2-item-' + idx;
-    const txtVal = (it.description || '').replace(/</g, '&lt;');
-    wrap.innerHTML =
-      '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>' +
-      '<textarea id="' + txtId + '" rows="2" placeholder="Describe a change in process (e.g. CCN 031 - East Sidewalk)..." style="flex:1;" ' +
-        'oninput="state.section6.s6_2_inProcess[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>' +
-      '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; font-size:11px;" ' +
-        'onclick="openCopilotHelp(\'' + txtId + '\', \'6.2 Change in process\', \'Write 1 short sentence describing a change currently in process. Bockstael voice, terse.\')">' +
-        '🤖' +
-      '</button>' +
-      '<button type="button" onclick="deleteSection6InProcess(' + idx + ')" ' +
-        'style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>';
-    c.appendChild(wrap);
-  });
+  h += '<button type="button" class="btn btn-secondary btn-sm" onclick="addSection6InProcess(' + i + ')" style="margin-top:6px; margin-bottom:4px;">+ Add Item</button>';
+  return h;
 }
-function addSection6InProcess() {
+function renderSection6InProcess(){
   __ensureSection6State();
-  state.section6.s6_2_inProcess.push({ description: '' });
-  if (typeof saveState === 'function') saveState();
-  renderSection6InProcess();
-}
-function deleteSection6InProcess(idx) {
-  __ensureSection6State();
-  state.section6.s6_2_inProcess.splice(idx, 1);
-  if (typeof saveState === 'function') saveState();
-  renderSection6InProcess();
-}
-// --- 6.3 Anticipated Changes ---
-function renderSection6Anticipated() {
-  __ensureSection6State();
-  const c = document.getElementById('s6_3-anticipated-container');
-  if (!c) return;
-  c.innerHTML = '';
-  if (state.section6.s6_3_anticipated.length === 0) {
-    c.innerHTML = '<p style="font-size:12px; color:var(--text-muted); font-style:italic;">No items yet. Click "+ Add Item" to add anticipated change documentation.</p>';
-    return;
+  var toggleC = document.getElementById('s6_2-split-toggle');
+  if (toggleC) toggleC.innerHTML = __tpToggleHTML(!!state.section6.s6_2_tpSplit, state.section6.s6_2_tpCount, '__ip_setSplit', '__ip_setCount');
+  var body = document.getElementById('s6_2-body');
+  if (!body) return;
+  var split = !!state.section6.s6_2_tpSplit;
+  var count = split ? __clampTP(state.section6.s6_2_tpCount) : 1;
+  __ip_ensureExtras(count);
+  var html = '';
+  for (var i = 0; i < count; i++){
+    if (split) html += __tpLabelHTML(i);
+    html += __ip_listHTML(i);
   }
-  state.section6.s6_3_anticipated.forEach((it, idx) => {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;';
-    const txtId = 's6_3-item-' + idx;
-    const txtVal = (it.description || '').replace(/</g, '&lt;');
-    wrap.innerHTML =
-      '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">\u2022</div>' +
-      '<textarea id="' + txtId + '" rows="2" placeholder="Describe an anticipated change..." style="flex:1;" ' +
-        'oninput="state.section6.s6_3_anticipated[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>' +
-      '<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; font-size:11px;" ' +
-        'onclick="openCopilotHelp(\'' + txtId + '\', \'6.3 Anticipated change\', \'Write 1 short sentence describing an anticipated change documentation item. Bockstael voice, terse.\')">' +
-        '\ud83e\udd16' +
-      '</button>' +
-      '<button type="button" onclick="deleteSection6Anticipated(' + idx + ')" ' +
-        'style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">\u00d7</button>';
-    c.appendChild(wrap);
-  });
+  body.innerHTML = html;
 }
-function addSection6Anticipated() {
+function addSection6InProcess(i){ __ensureSection6State(); if (i === undefined || i === null) i = 0; __ip_arr(i).push({ description: '' }); if (typeof saveState === 'function') saveState(); renderSection6InProcess(); }
+function deleteSection6InProcess(i, idx){ __ensureSection6State(); if (idx === undefined){ idx = i; i = 0; } __ip_arr(i).splice(idx, 1); if (typeof saveState === 'function') saveState(); renderSection6InProcess(); }
+
+// --- 6.3 Anticipated Changes (per-table TP split) ---
+function __an_arr(i){ return (i === 0) ? state.section6.s6_3_anticipated : state.section6.s6_3_extraPkgs[i - 1]; }
+function __an_path(i){ return (i === 0) ? 'state.section6.s6_3_anticipated' : ('state.section6.s6_3_extraPkgs[' + (i - 1) + ']'); }
+function __an_ensureExtras(count){ var ex = state.section6.s6_3_extraPkgs; while (ex.length < count - 1) ex.push([]); }
+function __an_setSplit(on){ __ensureSection6State(); state.section6.s6_3_tpSplit = !!on; if (on) __an_ensureExtras(__clampTP(state.section6.s6_3_tpCount)); saveState(); renderSection6Anticipated(); }
+function __an_setCount(n){ __ensureSection6State(); state.section6.s6_3_tpCount = __clampTP(n); __an_ensureExtras(state.section6.s6_3_tpCount); saveState(); renderSection6Anticipated(); }
+function __an_listHTML(i){
+  var arr = __an_arr(i) || [];
+  var pth = __an_path(i);
+  var h = '';
+  if (arr.length === 0){
+    h += '<p style="font-size:12px; color:var(--text-muted); font-style:italic;">No items yet. Click the button below to add anticipated change documentation.</p>';
+  } else {
+    for (var idx = 0; idx < arr.length; idx++){
+      var txtVal = (arr[idx].description || '').replace(/</g, '&lt;');
+      h += '<div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">'
+        + '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>'
+        + '<textarea rows="2" placeholder="Describe an anticipated change..." style="flex:1;" oninput="' + pth + '[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>'
+        + '<button type="button" onclick="deleteSection6Anticipated(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>'
+        + '</div>';
+    }
+  }
+  h += '<button type="button" class="btn btn-secondary btn-sm" onclick="addSection6Anticipated(' + i + ')" style="margin-top:6px; margin-bottom:4px;">+ Add Item</button>';
+  return h;
+}
+function renderSection6Anticipated(){
   __ensureSection6State();
-  state.section6.s6_3_anticipated.push({ description: '' });
-  if (typeof saveState === 'function') saveState();
-  renderSection6Anticipated();
+  var toggleC = document.getElementById('s6_3-split-toggle');
+  if (toggleC) toggleC.innerHTML = __tpToggleHTML(!!state.section6.s6_3_tpSplit, state.section6.s6_3_tpCount, '__an_setSplit', '__an_setCount');
+  var body = document.getElementById('s6_3-body');
+  if (!body) return;
+  var split = !!state.section6.s6_3_tpSplit;
+  var count = split ? __clampTP(state.section6.s6_3_tpCount) : 1;
+  __an_ensureExtras(count);
+  var html = '';
+  for (var i = 0; i < count; i++){
+    if (split) html += __tpLabelHTML(i);
+    html += __an_listHTML(i);
+  }
+  body.innerHTML = html;
 }
-function deleteSection6Anticipated(idx) {
-  __ensureSection6State();
-  state.section6.s6_3_anticipated.splice(idx, 1);
-  if (typeof saveState === 'function') saveState();
-  renderSection6Anticipated();
-}
+function addSection6Anticipated(i){ __ensureSection6State(); if (i === undefined || i === null) i = 0; __an_arr(i).push({ description: '' }); if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
+function deleteSection6Anticipated(i, idx){ __ensureSection6State(); if (idx === undefined){ idx = i; i = 0; } __an_arr(i).splice(idx, 1); if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
 
 // --- 6.4 Cash Allowances (round 15: surgical balance/total update, no input re-render) ---
-function renderSection6Allowances() {
-  __ensureSection6State();
-  const tb = document.getElementById('s6_4-allowances-tbody');
-  const tf = document.getElementById('s6_4-allowances-tfoot');
-  if (!tb || !tf) return;
-  tb.innerHTML = '';
-  tf.innerHTML = '';
-  const hasNotes = !!state.section6.s6_4_hasNotes;
-  const notesTh = document.getElementById('s6_4-notes-th');
-  if (notesTh) notesTh.style.display = hasNotes ? '' : 'none';
-  const notesCb = document.getElementById('s6_4-has-notes');
-  if (notesCb) notesCb.checked = hasNotes;
-  const arr = state.section6.s6_4_allowances;
-  if (arr.length === 0) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = '<td colspan="' + (hasNotes ? 6 : 5) + '" style="padding:10px; text-align:center; font-size:12px; color:var(--text-muted); font-style:italic; border:1px dashed var(--border);">No cash allowance rows yet. Click "+ Add Cash Allowance Row" to start.</td>';
-    tb.appendChild(tr);
-    return;
+// ===== Generic per-table Tender-Package split helpers (round: per-table split) =====
+function __clampTP(n){ n = parseInt(n); if (isNaN(n) || n < 2) n = 2; if (n > 8) n = 8; return n; }
+function __tpToggleHTML(checked, count, splitFn, countFn){
+  var h = '<label style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; cursor:pointer; font-size:13px; color:var(--text); margin-bottom:12px;">';
+  h += '<input type="checkbox" ' + (checked ? 'checked' : '') + ' style="width:18px; height:18px; cursor:pointer;" onchange="' + splitFn + '(this.checked)">';
+  h += 'This project has more than one tender package — use a separate table for each package';
+  h += '</label>';
+  if (checked){
+    h += '<div style="display:flex; align-items:center; gap:8px; margin:-4px 0 14px 2px; font-size:12px; color:var(--text-dim);">Number of tender packages: '
+      + '<input type="number" min="2" max="8" value="' + count + '" style="width:64px; padding:5px 8px; border:1px solid var(--border); border-radius:4px; background:var(--surface); color:var(--text); font-weight:700;" onchange="' + countFn + '(this.value)"></div>';
   }
-  const cellStyle = 'padding:3px; border:1px solid var(--border);';
-  const inputStyle = 'width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px; box-sizing:border-box; background:var(--surface); color:var(--text);';
-  const amountStyle = inputStyle + ' text-align:right;';
-  const yellowAmountStyle = 'width:100%; padding:6px 8px; border:1px solid rgba(245,158,11,0.55); border-radius:4px; font-size:12px; box-sizing:border-box; background:rgba(245,158,11,0.14); color:var(--yellow); font-weight:600; text-align:right;';
-  const balanceStyle = 'padding:6px 10px; text-align:right; background:var(--surface2); color:var(--text); font-weight:600; border:1px solid var(--border);';
-
-  arr.forEach((a, idx) => {
-    const tr = document.createElement('tr');
-    const dVal = (a.description || '').replace(/"/g, '&quot;');
-    const aVal = (a.contractAmount || '').replace(/"/g, '&quot;');
-    const cVal = (a.consumed || '').replace(/"/g, '&quot;');
-    const nVal = (a.notes || '').replace(/"/g, '&quot;');
-    const notesTd = hasNotes
-      ? '<td style="' + cellStyle + '"><input type="text" placeholder="Note for owner" value="' + nVal + '" style="' + inputStyle + '" ' +
-          'oninput="state.section6.s6_4_allowances[' + idx + '].notes = this.value; saveState();"></td>'
-      : '';
-    // CRITICAL: oninput only updates state + calls surgical __updateSection64Totals
-    // (no re-render of tbody → input focus preserved)
-    tr.innerHTML =
-      '<td style="' + cellStyle + '"><input type="text" placeholder="CA #N - Description" value="' + dVal + '" style="' + inputStyle + '" ' +
-        'oninput="state.section6.s6_4_allowances[' + idx + '].description = this.value; saveState();"></td>' +
-      '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + aVal + '" style="' + amountStyle + '" ' +
-        'oninput="state.section6.s6_4_allowances[' + idx + '].contractAmount = this.value; saveState(); __updateSection64Totals();" ' +
-        'onblur="this.value = __moneyFmt(this.value); state.section6.s6_4_allowances[' + idx + '].contractAmount = this.value; saveState(); __updateSection64Totals();"></td>' +
-      '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + cVal + '" style="' + yellowAmountStyle + '" ' +
-        'oninput="state.section6.s6_4_allowances[' + idx + '].consumed = this.value; saveState(); __updateSection64Totals();" ' +
-        'onblur="this.value = __moneyFmt(this.value); state.section6.s6_4_allowances[' + idx + '].consumed = this.value; saveState(); __updateSection64Totals();"></td>' +
-      '<td id="s6_4-balance-' + idx + '" style="' + balanceStyle + '">$0.00</td>' +
-      notesTd +
-      '<td style="' + cellStyle + '; text-align:center;"><button type="button" onclick="deleteSection6Allowance(' + idx + ')" ' +
-        'style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">\u00d7</button></td>';
-    tb.appendChild(tr);
-  });
-  // TOTAL footer row with IDs for surgical updates
-  const totalTr = document.createElement('tr');
-  const totalCellLabel = 'padding:8px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-weight:700; font-size:12px;';
-  const totalCellVal   = 'padding:8px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--yellow); font-weight:700; text-align:right; font-size:12px;';
-  const notesFooterTd = hasNotes ? '<td style="' + totalCellLabel + '"></td>' : '';
-  totalTr.innerHTML =
-    '<td style="' + totalCellLabel + '">TOTAL</td>' +
-    '<td id="s6_4-total-ctr" style="' + totalCellVal + '">$0.00</td>' +
-    '<td id="s6_4-total-con" style="' + totalCellVal + '">$0.00</td>' +
-    '<td id="s6_4-total-bal" style="' + totalCellVal + '">$0.00</td>' +
-    notesFooterTd +
-    '<td style="padding:8px 10px; border:1px solid var(--border); background:var(--surface2);"></td>';
-  tf.appendChild(totalTr);
-  __updateSection64Totals();
+  return h;
+}
+function __tpLabelHTML(i){
+  return '<div style="margin:8px 0 8px; padding:6px 12px; background:rgba(34,197,94,0.12); border-left:4px solid #22c55e; border-radius:4px; font-size:13px; font-weight:800; color:var(--text); text-transform:uppercase; letter-spacing:0.4px;">Tender Package ' + (i + 1) + '</div>';
 }
 
-// Surgical update — DOES NOT touch input elements, so input focus is preserved on every keystroke.
-function __updateSection64Totals() {
+// ===== 6.4 Cash Allowances (per-table TP split) =====
+function __ca_ensureExtras(count){
+  var need = count - 1;
+  var ex = state.section6.s6_4_extraPkgs;
+  while (ex.length < need) ex.push([]);
+}
+function __ca_arr(i){ return (i === 0) ? state.section6.s6_4_allowances : state.section6.s6_4_extraPkgs[i - 1]; }
+function __ca_arrPath(i){ return (i === 0) ? 'state.section6.s6_4_allowances' : ('state.section6.s6_4_extraPkgs[' + (i - 1) + ']'); }
+function __ca_setSplit(on){ __ensureSection6State(); state.section6.s6_4_tpSplit = !!on; if (on) __ca_ensureExtras(__clampTP(state.section6.s6_4_tpCount)); saveState(); renderSection6Allowances(); }
+function __ca_setCount(n){ __ensureSection6State(); state.section6.s6_4_tpCount = __clampTP(n); __ca_ensureExtras(state.section6.s6_4_tpCount); saveState(); renderSection6Allowances(); }
+
+function __ca_tableHTML(i){
+  var hasNotes = !!state.section6.s6_4_hasNotes;
+  var arr = __ca_arr(i) || [];
+  var pth = __ca_arrPath(i);
+  var cellStyle = 'padding:3px; border:1px solid var(--border);';
+  var inputStyle = 'width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px; box-sizing:border-box; background:var(--surface); color:var(--text);';
+  var amountStyle = inputStyle + ' text-align:right;';
+  var yellowAmountStyle = 'width:100%; padding:6px 8px; border:1px solid rgba(245,158,11,0.55); border-radius:4px; font-size:12px; box-sizing:border-box; background:rgba(245,158,11,0.14); color:var(--yellow); font-weight:600; text-align:right;';
+  var balanceStyle = 'padding:6px 10px; text-align:right; background:var(--surface2); color:var(--text); font-weight:600; border:1px solid var(--border);';
+  var thL = 'padding:6px 8px; text-align:left; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);';
+  var thR = 'padding:6px 8px; text-align:right; color:var(--text-dim); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);';
+  var thY = 'padding:6px 8px; text-align:right; color:var(--yellow); font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; border-bottom:1px solid var(--border);';
+  var h = '<table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:var(--surface2);">'
+    + '<th style="' + thL + '">Description</th>'
+    + '<th style="' + thR + '">Contract Amount</th>'
+    + '<th style="' + thY + '">Consumed To Date</th>'
+    + '<th style="' + thR + '">Balance (auto)</th>'
+    + (hasNotes ? ('<th style="' + thL + '">Notes</th>') : '')
+    + '<th style="padding:6px 8px; width:36px; border-bottom:1px solid var(--border);"></th></tr></thead><tbody>';
+  if (arr.length === 0){
+    h += '<tr><td colspan="' + (hasNotes ? 6 : 5) + '" style="padding:10px; text-align:center; font-size:12px; color:var(--text-muted); font-style:italic; border:1px dashed var(--border);">No cash allowance rows yet. Click the button below to add one.</td></tr>';
+  } else {
+    for (var idx = 0; idx < arr.length; idx++){
+      var a = arr[idx];
+      var dVal = (a.description || '').replace(/"/g, '&quot;');
+      var aVal = (a.contractAmount || '').replace(/"/g, '&quot;');
+      var cVal = (a.consumed || '').replace(/"/g, '&quot;');
+      var nVal = (a.notes || '').replace(/"/g, '&quot;');
+      var notesTd = hasNotes
+        ? ('<td style="' + cellStyle + '"><input type="text" placeholder="Note for owner" value="' + nVal + '" style="' + inputStyle + '" oninput="' + pth + '[' + idx + '].notes = this.value; saveState();"></td>')
+        : '';
+      h += '<tr>'
+        + '<td style="' + cellStyle + '"><input type="text" placeholder="CA #N - Description" value="' + dVal + '" style="' + inputStyle + '" oninput="' + pth + '[' + idx + '].description = this.value; saveState();"></td>'
+        + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + aVal + '" style="' + amountStyle + '" oninput="' + pth + '[' + idx + '].contractAmount = this.value; saveState(); __updateSection64Totals(' + i + ');" onblur="this.value = __moneyFmt(this.value); ' + pth + '[' + idx + '].contractAmount = this.value; saveState(); __updateSection64Totals(' + i + ');"></td>'
+        + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + cVal + '" style="' + yellowAmountStyle + '" oninput="' + pth + '[' + idx + '].consumed = this.value; saveState(); __updateSection64Totals(' + i + ');" onblur="this.value = __moneyFmt(this.value); ' + pth + '[' + idx + '].consumed = this.value; saveState(); __updateSection64Totals(' + i + ');"></td>'
+        + '<td id="s6_4-balance-p' + i + '-' + idx + '" style="' + balanceStyle + '">$0.00</td>'
+        + notesTd
+        + '<td style="' + cellStyle + ' text-align:center;"><button type="button" onclick="deleteSection6Allowance(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button></td>'
+        + '</tr>';
+    }
+  }
+  var totLabel = 'padding:8px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-weight:700; font-size:12px;';
+  var totVal = 'padding:8px 10px; border:1px solid var(--border); background:var(--surface2); color:var(--yellow); font-weight:700; text-align:right; font-size:12px;';
+  h += '</tbody><tfoot><tr><td style="' + totLabel + '">TOTAL</td>'
+    + '<td id="s6_4-total-ctr-p' + i + '" style="' + totVal + '">$0.00</td>'
+    + '<td id="s6_4-total-con-p' + i + '" style="' + totVal + '">$0.00</td>'
+    + '<td id="s6_4-total-bal-p' + i + '" style="' + totVal + '">$0.00</td>'
+    + (hasNotes ? ('<td style="' + totLabel + '"></td>') : '')
+    + '<td style="padding:8px 10px; border:1px solid var(--border); background:var(--surface2);"></td></tr></tfoot></table>';
+  h += '<button type="button" class="btn btn-secondary btn-sm" onclick="addSection6Allowance(' + i + ')" style="margin-top:10px; margin-bottom:4px;">+ Add Cash Allowance Row</button>';
+  return h;
+}
+
+function renderSection6Allowances(){
   __ensureSection6State();
-  const arr = state.section6.s6_4_allowances;
-  let ctrSum = 0, conSum = 0, balSum = 0;
-  arr.forEach((a, idx) => {
-    const ctrN = __sec6ParseCurrency(a.contractAmount);
-    const conN = __sec6ParseCurrency(a.consumed);
-    const balN = ctrN - conN;
+  var notesCb = document.getElementById('s6_4-has-notes');
+  if (notesCb) notesCb.checked = !!state.section6.s6_4_hasNotes;
+  var toggleC = document.getElementById('s6_4-split-toggle');
+  if (toggleC) toggleC.innerHTML = __tpToggleHTML(!!state.section6.s6_4_tpSplit, state.section6.s6_4_tpCount, '__ca_setSplit', '__ca_setCount');
+  var body = document.getElementById('s6_4-body');
+  if (!body) return;
+  var split = !!state.section6.s6_4_tpSplit;
+  var count = split ? __clampTP(state.section6.s6_4_tpCount) : 1;
+  __ca_ensureExtras(count);
+  var html = '';
+  for (var i = 0; i < count; i++){
+    if (split) html += __tpLabelHTML(i);
+    html += __ca_tableHTML(i);
+  }
+  body.innerHTML = html;
+  for (var k = 0; k < count; k++) __updateSection64Totals(k);
+}
+
+function __updateSection64Totals(i){
+  __ensureSection6State();
+  if (i === undefined || i === null){
+    var cnt = state.section6.s6_4_tpSplit ? __clampTP(state.section6.s6_4_tpCount) : 1;
+    for (var z = 0; z < cnt; z++) __updateSection64Totals(z);
+    return;
+  }
+  var arr = __ca_arr(i);
+  if (!arr) return;
+  var ctrSum = 0, conSum = 0, balSum = 0;
+  for (var idx = 0; idx < arr.length; idx++){
+    var a = arr[idx];
+    var ctrN = __sec6ParseCurrency(a.contractAmount);
+    var conN = __sec6ParseCurrency(a.consumed);
+    var balN = ctrN - conN;
     ctrSum += ctrN; conSum += conN; balSum += balN;
-    const balCell = document.getElementById('s6_4-balance-' + idx);
-    if (balCell) balCell.textContent = __sec6FormatCurrency(balN);
-  });
-  const fCtr = document.getElementById('s6_4-total-ctr');
-  const fCon = document.getElementById('s6_4-total-con');
-  const fBal = document.getElementById('s6_4-total-bal');
+    var bc = document.getElementById('s6_4-balance-p' + i + '-' + idx);
+    if (bc) bc.textContent = __sec6FormatCurrency(balN);
+  }
+  var fCtr = document.getElementById('s6_4-total-ctr-p' + i);
+  var fCon = document.getElementById('s6_4-total-con-p' + i);
+  var fBal = document.getElementById('s6_4-total-bal-p' + i);
   if (fCtr) fCtr.textContent = __sec6FormatCurrency(ctrSum);
   if (fCon) fCon.textContent = __sec6FormatCurrency(conSum);
   if (fBal) fBal.textContent = __sec6FormatCurrency(balSum);
 }
 
-function addSection6Allowance() {
+function addSection6Allowance(i){
   __ensureSection6State();
-  state.section6.s6_4_allowances.push({ description: '', contractAmount: '', consumed: '', notes: '' });
+  if (i === undefined || i === null) i = 0;
+  __ca_arr(i).push({ description: '', contractAmount: '', consumed: '', notes: '' });
   if (typeof saveState === 'function') saveState();
   renderSection6Allowances();
 }
-function deleteSection6Allowance(idx) {
+function deleteSection6Allowance(i, idx){
   __ensureSection6State();
-  state.section6.s6_4_allowances.splice(idx, 1);
+  if (idx === undefined){ idx = i; i = 0; }
+  __ca_arr(i).splice(idx, 1);
   if (typeof saveState === 'function') saveState();
   renderSection6Allowances();
 }
+
+// ===== 6.5 Contingency (per-table TP split) =====
+function __ct_setSplit(on){ __ensureSection6State(); state.section6.s6_5_tpSplit = !!on; saveState(); renderSection65(); }
+function __ct_setCount(n){ __ensureSection6State(); state.section6.s6_5_tpCount = __clampTP(n); saveState(); renderSection65(); }
+function renderSection65(){
+  __ensureSection6State();
+  var cb = document.getElementById('s6_5-has-contingency');
+  if (cb) cb.checked = !!state.section6.s6_5_hasContingency;
+  var c = document.getElementById('s6_5-split-toggle');
+  if (!c) return;
+  if (!state.section6.s6_5_hasContingency){ c.innerHTML = ''; return; }
+  c.innerHTML = __tpToggleHTML(!!state.section6.s6_5_tpSplit, state.section6.s6_5_tpCount, '__ct_setSplit', '__ct_setCount');
+}
+
 
 function populateSection6UI() {
   __ensureSection6State();
@@ -4350,9 +4526,7 @@ function populateSection6UI() {
   renderSection6InProcess();
   renderSection6Anticipated();
   renderSection6Allowances();
-  // Hydrate 6.5 checkbox
-  const cb = document.getElementById('s6_5-has-contingency');
-  if (cb) cb.checked = !!state.section6.s6_5_hasContingency;
+  renderSection65();
 }
 
 // ============================================================
@@ -4605,6 +4779,61 @@ function populateSection9UI() { __ensureSection9State(); }
 // Lives inside the tool HTML, called from the new exportToWord wrapper.
 // ============================================================
 
+// ===== Copilot output cleaners / splitters (round: safety+mitigation formatting fix) =====
+function __cleanCopilot(s){
+  if(!s) return s;
+  return String(s)
+    .replace(/\r\n/g,'\n')
+    .replace(/<br\s*\/?>/gi,'\n\n')
+    .replace(/<\/?[a-zA-Z][^>]*>/g,'')
+    .replace(/[ \t]*\\+[ \t]*(?=\n|$)/g,'')
+    .replace(/[ \t]+\n/g,'\n')
+    .replace(/\n{3,}/g,'\n\n');
+}
+function __emitIncidentXml(num, type, descAndMaybeCorrective){
+  var splitMatch = descAndMaybeCorrective.match(/^([\s\S]*?)[\s.]*(?:\s|^)Corrective\s+Action\s*:\s*([\s\S]+)$/i);
+  var desc, corrective=null;
+  if(splitMatch){ desc=splitMatch[1].trim(); if(desc && !/[.!?]$/.test(desc)) desc=desc+'.'; corrective=splitMatch[2].trim(); }
+  else desc=descAndMaybeCorrective.trim();
+  var out=[];
+  out.push(xmlParaRuns([{text:num+'. ',bold:false},{text:type,bold:true},{text:': '+desc}],{style:'Normal',indentLeft:0,spacingAfter:60}));
+  if(corrective) out.push(xmlParaRuns([{text:'Corrective Action',bold:true},{text:': '+corrective}],{style:'Normal',indentLeft:0,spacingAfter:120}));
+  return out.join('');
+}
+function __formatSafetyBlock(paras){
+  var text=(paras||[]).join('\n\n').replace(/\*\*/g,'').trim();
+  var parts=text.split(/(?=\d+\.\s*(?:Injury(?:\/Illness)?|Illness|Near\s*Miss|Property\s*Damage|Incident)\s*:)/i);
+  var out=[]; var incNum=0;
+  parts.forEach(function(seg){
+    seg=(seg||'').trim(); if(!seg) return;
+    var im=seg.match(/^(\d+)\.\s*(Injury(?:\/Illness)?|Illness|Near\s*Miss|Property\s*Damage|Incident)\s*:\s*([\s\S]*)$/i);
+    if(im){ incNum++; out.push(__emitIncidentXml(incNum, im[2], im[3])); return; }
+    seg.split(/\n\s*\n/).forEach(function(pp){ pp=pp.trim(); if(!pp) return;
+      if(/Bockstael\s+Construction\s+continues\s+to\s+work\s+with\s+safety/i.test(pp)) return;
+      if(/Safe\s+work\s+procedures,\s+pre-job\s+hazard/i.test(pp)) return;
+      out.push(xmlPara(pp,{style:'BodyText'}));
+    });
+  });
+  return out.join('');
+}
+function __splitMitigationBlock(paras, titles){
+  var text=(paras||[]).join('\n\n').replace(/\*\*/g,'').replace(/__/g,'').trim();
+  var byBlank=text.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(function(p){return p && /[A-Za-z0-9]/.test(p);});
+  if(byBlank.length>=2) return byBlank;
+  if(titles && titles.length){
+    var names=titles.map(function(t){return String(t).replace(/:+\s*$/,'').replace(/\s+/g,' ').trim();}).filter(Boolean);
+    var idxs=[];
+    names.forEach(function(nm){ var i=text.indexOf(nm); if(i>=0) idxs.push(i); });
+    idxs=idxs.filter(function(v,k,a){return a.indexOf(v)===k;}).sort(function(a,b){return a-b;});
+    if(idxs.length>=2){
+      var segs=[];
+      for(var k=0;k<idxs.length;k++){ var st=idxs[k]; var en=(k+1<idxs.length)?idxs[k+1]:text.length; var seg=text.slice(st,en).trim(); if(seg) segs.push(seg); }
+      if(segs.length>=2) return segs;
+    }
+  }
+  return byBlank.length?byBlank:[text];
+}
+
 function buildReportData(state) {
   const s = state.settings || {};
 
@@ -4674,7 +4903,7 @@ function buildReportData(state) {
     return { title: t.name + ':', body: body };
   });
   // v1.2.10: optional override — if filled, used verbatim instead of auto-gen
-  const mitigationOverrideText = (state.mitigationOverride || '').trim();
+  const mitigationOverrideText = __cleanCopilot((state.mitigationOverride || '')).trim();
 
   // -------- Upcoming work for 3.3 --------
   const upcomingAreas = (state.areas || []).map(area => {
@@ -4696,9 +4925,9 @@ function buildReportData(state) {
   // -------- 1.0 Executive Summary paragraphs --------
   // If Copilot output is present, use it; else auto-generate
   let execParagraphs;
-  const copilotRaw = (typeof document !== 'undefined')
+  const copilotRaw = __cleanCopilot((typeof document !== 'undefined')
     ? (document.getElementById('copilot-output-box') || {}).innerText
-    : null;
+    : null);
   if (copilotRaw && copilotRaw.trim()) {
     // Parse Copilot output for [1.0 EXECUTIVE SUMMARY] section
     const cleaned = copilotRaw.replace(/\r\n/g, '\n').replace(/\*\*([^*]+)\*\*/g, '$1');
@@ -4724,8 +4953,9 @@ function buildReportData(state) {
   // -------- 2.0 Safety --------
   // v1.2.7 priority: editable override > Copilot output > auto-generated
   let safetyOverrideParagraphs = null;
-  if (state.safetyOverride && state.safetyOverride.trim()) {
-    safetyOverrideParagraphs = state.safetyOverride.trim().split(/\n\s*\n/)
+  const __soClean = __cleanCopilot(state.safetyOverride || '');
+  if (__soClean && __soClean.trim()) {
+    safetyOverrideParagraphs = __soClean.trim().split(/\n\s*\n/)
       .map(p => p.trim()).filter(p => p && /[A-Za-z0-9]/.test(p));
   }
   // Copilot output [2.0 SAFETY STATISTICS] section
@@ -4781,6 +5011,7 @@ function buildReportData(state) {
   return {
     projectNo,
     projectNameLines,
+    projectName: ((state.settings && state.settings.name) || '').trim(),
     reportNum,
     period: periodFinal,
     address,
@@ -4860,77 +5091,147 @@ function autoGenerateExecSummary(state, month, year, nextMonth) {
   const areas = state.areas || [];
   const tasks = state.tasks || [];
   const getAreaTasks = (id) => tasks.filter(t => t.areaId === id);
-  const areaPrep = (name) => {
-    const n = name.toLowerCase();
-    if (n.includes('rink')) return 'Within the rink area, ';
-    if (n.includes('envelope') || n.includes('roof')) return 'For the ' + name + ', ';
-    if (n.includes('exterior') || n.includes('sidewalk')) return 'For the exterior, ';
-    if (n.includes('concourse') || n.includes('bleacher')) return 'At the ' + name + ', ';
-    return 'On the ' + name + ', ';
+  // Lisa voice: vary the locative lead-in per area type.
+  // Proper-noun areas (Building A, Tower 2, Phase 1...) do not take a definite article.
+  const withArt = (name) => /^(building|block|tower|phase|area|zone|grid|unit|lot|pod)\b/i.test(name || '') ? name : 'the ' + name;
+  const areaLead = (name) => {
+    const n = (name || '').toLowerCase();
+    if (n.includes('rink')) return 'Within the rink area';
+    if (n.includes('envelope') || n.includes('roof')) return 'For the ' + name;
+    if (n.includes('exterior') || n.includes('sidewalk')) return 'For the exterior';
+    if (n.includes('concourse') || n.includes('bleacher')) return 'At the ' + name;
+    return 'In ' + withArt(name);
   };
   const listStr = (arr) => {
     if (!arr.length) return '';
     if (arr.length === 1) return arr[0];
-    return arr.slice(0,-1).join(', ') + ', and ' + arr[arr.length-1];
+    if (arr.length === 2) return arr[0] + ' and ' + arr[1];
+    return arr.slice(0, -1).join(', ') + ', and ' + arr[arr.length - 1];
+  };
+  const joinClauses = (cl) => {
+    if (cl.length === 1) return cl[0];
+    if (cl.length === 2) return cl[0] + ', while ' + cl[1];
+    return cl.slice(0, -1).join('; ') + '; and ' + cl[cl.length - 1];
+  };
+  const isNum = (v) => v !== null && v !== undefined && v !== '' && !isNaN(parseFloat(v));
+  const num = (v) => parseFloat(v);
+  // High-level compression: drop the "Level N" prefix and building tag, then de-duplicate
+  // so the exec summary reads by work type (e.g. "Structural Steel, CMU, and Framing")
+  // instead of listing every individual level/task.
+  const __workType = (name) => (String(name || '')
+    .replace(/^\s*(?:Level|Lvl|L)\s*\d+\s*[-:]?\s*/i, '')
+    .replace(/\s*\((?:Building|Bldg)[^)]*\)\s*/ig, ' ')
+    .replace(/\s{2,}/g, ' ').trim()) || String(name || '').trim();
+  const compress = (arr) => {
+    const seen = {}; const out = [];
+    arr.forEach(n => { const w = __workType(n); const k = w.toLowerCase(); if (w && !seen[k]) { seen[k] = 1; out.push(w); } });
+    return out;
   };
 
-  const p1 = [];
-  let openingDone = false;
-  areas.forEach(area => {
-    const at = getAreaTasks(area.id);
-    const comp = at.filter(t => t.actual !== null && t.actual >= 100).map(t => t.name);
-    const nearComp = at.filter(t => t.actual !== null && t.actual >= 75 && t.actual < 100).map(t => t.name);
-    const ongoing = at.filter(t => t.actual !== null && t.actual > 0 && t.actual < 75).map(t => t.name);
-    if (comp.length) {
-      if (!openingDone) {
-        p1.push('Work completed in ' + month + ' includes ' + listStr(comp) + ' in the ' + area.name + '.');
-        openingDone = true;
-      } else {
-        p1.push(areaPrep(area.name) + listStr(comp) + (comp.length > 1 ? ' were' : ' was') + ' completed.');
-      }
+  // -------- Paragraph 1: work completed — HIGH-LEVEL summary aggregated across areas --------
+  const sentences = [];
+  {
+    const addU = (dst, src) => src.forEach(x => { if (dst.indexOf(x) < 0) dst.push(x); });
+    const activeAreas = [], allComp = [], allNear = [], allOngoing = [];
+    areas.forEach(area => {
+      const at = getAreaTasks(area.id);
+      const c  = compress(at.filter(t => isNum(t.actual) && num(t.actual) >= 100).map(t => t.name));
+      const nr = compress(at.filter(t => isNum(t.actual) && num(t.actual) >= 75 && num(t.actual) < 100).map(t => t.name));
+      const og = compress(at.filter(t => isNum(t.actual) && num(t.actual) > 0 && num(t.actual) < 75).map(t => t.name));
+      if (c.length || nr.length || og.length) activeAreas.push(area.name);
+      addU(allComp, c); addU(allNear, nr); addU(allOngoing, og);
+    });
+    const nearD = allNear.filter(x => allComp.indexOf(x) < 0);
+    const ongD  = allOngoing.filter(x => allComp.indexOf(x) < 0 && nearD.indexOf(x) < 0);
+    if (activeAreas.length && (allComp.length || nearD.length || ongD.length)) {
+      let p = 'In ' + month + ', work progressed across ' + listStr(activeAreas) + '.';
+      if (allComp.length) p += ' Completed work included ' + listStr(allComp) + '.';
+      if (nearD.length)   p += ' ' + listStr(nearD) + (nearD.length > 1 ? ' are' : ' is') + ' nearing completion.';
+      if (ongD.length)    p += ' ' + listStr(ongD) + (ongD.length > 1 ? ' were' : ' was') + ' ongoing and ' + (ongD.length > 1 ? 'are' : 'is') + ' scheduled for completion in ' + nextMonth + '.';
+      sentences.push(p);
     }
-    if (nearComp.length) {
-      p1.push(areaPrep(area.name) + listStr(nearComp) + (nearComp.length > 1 ? ' are' : ' is') + ' nearing completion.');
-    }
-    if (ongoing.length) {
-      p1.push(areaPrep(area.name) + listStr(ongoing) + ' continued throughout the month and '
-        + (ongoing.length > 1 ? 'are' : 'is') + ' scheduled for completion in ' + nextMonth + '.');
-    }
-  });
+  }
 
   const result = [];
-  if (p1.length) result.push(p1.join(' '));
+  // -------- Opening intro: narrative framing — what is happening, how it is going, why it matters --------
+  (function(){
+    var tracked = tasks.filter(function(t){ return isNum(t.actual); });
+    var totalN = tracked.length;
+    var doneN = tracked.filter(function(t){ return num(t.actual) >= 100; }).length;
+    var behindN = tracked.filter(function(t){ return (num(t.planned || 0) - num(t.actual)) > 10; }).length;
+    var spi = (state.section342 && (state.section342.spi || '').toString().trim()) || '';
+    var spiN = spi ? parseFloat(spi) : NaN;
+    var scDate = (state.settings && (state.settings.completion || '').toString().trim()) || '';
+    var rtoDate = (state.settings && (state.settings.readytakeover || '').toString().trim()) || '';
+    var s4 = state.section4 || {};
+    var totR = (s4.s4_2_totalRisks || '').toString().trim();
+    var redR = (s4.s4_2_redRisks || '').toString().trim();
+    var verdict;
+    if (!isNaN(spiN)) {
+      if (spiN >= 1.0) verdict = 'the project is tracking on or ahead of schedule';
+      else if (spiN >= 0.95) verdict = 'the project remains broadly on track';
+      else verdict = 'the project is currently under some schedule pressure';
+    } else {
+      verdict = (behindN === 0) ? 'the project is tracking on plan' : 'the project remains broadly on track, with a small number of activities behind schedule';
+    }
+    var intro = 'This report summarizes the progress and overall health of the project for ' + month + ' ' + year + '. Overall, ' + verdict;
+    if (totalN > 0) {
+      intro += ', with ' + doneN + ' of ' + totalN + ' tracked activities completed as planned this period';
+      if (behindN > 0) intro += ' and ' + behindN + ' more than 10% behind, for which recovery measures are set out in Section 3.2';
+    }
+    intro += '.';
+    if (scDate || rtoDate) {
+      var dm = [];
+      if (scDate) dm.push('Substantial Performance on ' + scDate);
+      if (rtoDate) dm.push('readiness to take over on ' + rtoDate);
+      intro += ' Sustaining this progress keeps the project on course for ' + (dm.length === 2 ? dm[0] + ' and ' + dm[1] : dm[0]) + ', ' + (dm.length === 2 ? 'the key milestone dates that anchor' : 'the key milestone date that anchors') + ' the overall project schedule.';
+    }
+    if (totR) {
+      intro += ' A total of ' + totR + ' project risks are under active management' + (redR ? ' (' + redR + ' currently red)' : '') + ', with no projected cost or schedule impact this period.';
+    }
+    result.push(intro);
+  })();
+  if (sentences.length) result.push(sentences.join(' '));
 
-  // Look-ahead paragraph
-  const p2parts = [];
-  areas.forEach(area => {
-    const up = getAreaTasks(area.id).filter(t => t.upcomingPct !== null && t.upcomingPct > 0);
-    if (!up.length) return;
-    const descs = up.map(t => t.upcomingPct >= 100 ? 'completion of ' + t.name : t.name);
-    const prep = areaPrep(area.name).replace(/, $/, '');
-    p2parts.push(prep.charAt(0).toLowerCase() + prep.slice(1) + ', ' + listStr(descs) + ' will be completed');
-  });
-  if (p2parts.length) {
-    const p2 = 'Looking ahead to ' + nextMonth + ', planned construction activities include the following. '
-      + p2parts.map((s, i) => i === 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s).join('. ') + '.';
-    result.push(p2);
+  // -------- Paragraph 2: looking ahead (grouped per area, no redundant "completion of ... will be completed") --------
+  {
+    const addU = (dst, src) => src.forEach(x => { if (dst.indexOf(x) < 0) dst.push(x); });
+    const aheadAreas = [], allTC = [], allTP = [];
+    areas.forEach(area => {
+      const up = getAreaTasks(area.id).filter(t => isNum(t.upcomingPct) && num(t.upcomingPct) > 0);
+      if (!up.length) return;
+      const tc = compress(up.filter(t => num(t.upcomingPct) >= 100).map(t => t.name));
+      const tp = compress(up.filter(t => num(t.upcomingPct) < 100).map(t => t.name));
+      if (tc.length || tp.length) aheadAreas.push(area.name);
+      addU(allTC, tc); addU(allTP, tp);
+    });
+    if (aheadAreas.length && (allTC.length || allTP.length)) {
+      const tpD = allTP.filter(x => allTC.indexOf(x) < 0);
+      const cl = [];
+      if (allTC.length) cl.push('completing ' + listStr(allTC));
+      if (tpD.length) cl.push('continued progress on ' + listStr(tpD));
+      result.push('Looking ahead to ' + nextMonth + ', planned work across ' + listStr(aheadAreas) + ' focuses on ' + (cl.length === 2 ? cl[0] + ', with ' + cl[1] : cl[0]) + '.');
+    }
   }
 
-  // Round 65 (Nick feedback): brief project-issues + risk status. Full detail lives in 4.1 / 4.2.
-  const __issues = (state.section4 && Array.isArray(state.section4.s4_1_projectIssues))
+  // -------- Paragraph 3: active project issues (brief; detail in 4.1) --------
+  const issues = (state.section4 && Array.isArray(state.section4.s4_1_projectIssues))
     ? state.section4.s4_1_projectIssues.filter(i => i && (i.title || '').trim()) : [];
-  if (__issues.length) {
+  if (issues.length) {
     result.push('Active project issues under coordination this period include '
-      + listStr(__issues.map(i => i.title.trim())) + '; further detail is provided in Section 4.1.');
+      + listStr(issues.map(i => i.title.trim())) + '; further detail is provided in Section 4.1.');
   }
-  const __totR = (state.section4 && (state.section4.s4_2_totalRisks || '').toString().trim());
-  if (__totR) {
-    const __r = (state.section4.s4_2_redRisks || '0').toString().trim() || '0';
-    const __a = (state.section4.s4_2_amberRisks || '0').toString().trim() || '0';
-    const __g = (state.section4.s4_2_greenRisks || '0').toString().trim() || '0';
-    result.push(__totR + ' active project risks are being monitored, with ' + __r + ' Red, '
-      + __a + ' Amber, and ' + __g + ' Green. Active management continues with no projected cost or schedule impact this period.');
+
+  // -------- Paragraph 4: risk status (brief; detail in 4.2) --------
+  const totR = (state.section4 && (state.section4.s4_2_totalRisks || '').toString().trim());
+  if (totR) {
+    const r = (state.section4.s4_2_redRisks || '0').toString().trim() || '0';
+    const a = (state.section4.s4_2_amberRisks || '0').toString().trim() || '0';
+    const g = (state.section4.s4_2_greenRisks || '0').toString().trim() || '0';
+    result.push(totR + ' active project risks are being monitored, with ' + r + ' Red, ' + a
+      + ' Amber, and ' + g + ' Green. Active management continues with no projected cost or schedule impact this period.');
   }
+
   if (result.length === 0) {
     result.push('Work progressed across multiple areas throughout ' + month + ' ' + year + '.');
   }
@@ -4958,6 +5259,7 @@ function buildClosingParagraphs(s, month, year) {
   const contract    = (s.contract    || '').toString().trim();
   const occupancy   = (s.occupancy   || '').toString().trim();
   const substantial = (s.completion  || '').toString().trim();
+  const readyTakeover = (s.readytakeover || '').toString().trim();
   // Round 48: cash flow context fields  |  Round 49: prevMonthContract for MoM delta
   const cumBilling       = (s.cumBilling       || '').toString().trim();
   const originalContract = (s.originalContract || '').toString().trim();
@@ -5014,10 +5316,15 @@ function buildClosingParagraphs(s, month, year) {
 
   // Date sentence — assemble only the clauses that have values
   const dateClauses = [];
-  if (occupancy)   dateClauses.push('The building Occupancy date is scheduled for ' + occupancy);
-  if (substantial) dateClauses.push((occupancy ? 'the' : 'The') + ' project Substantial Completion is ' + substantial);
+  if (occupancy)     dateClauses.push('the building Occupancy date is scheduled for ' + occupancy);
+  if (substantial)   dateClauses.push('the project Substantial Performance Date is ' + substantial);
+  if (readyTakeover) dateClauses.push('the Ready to Take Over date is ' + readyTakeover);
   if (dateClauses.length > 0) {
-    out.push(dateClauses.join(', and ') + '.');
+    let __ds;
+    if (dateClauses.length === 1) __ds = dateClauses[0];
+    else if (dateClauses.length === 2) __ds = dateClauses[0] + ', and ' + dateClauses[1];
+    else __ds = dateClauses.slice(0, -1).join(', ') + ', and ' + dateClauses[dateClauses.length - 1];
+    out.push(__ds.charAt(0).toUpperCase() + __ds.slice(1) + '.');
   }
   return out;
 }
@@ -5167,7 +5474,7 @@ function importData() {
               '   You are picking up where the PC (or another teammate) left off on the ' + periodLabel + ' report.\n' +
               '   All imported data stays exactly as-is. Nothing is cleared.\n' +
               '   THIS IS THE MOST COMMON CASE.\n\n' +
-              'CLICK OK  \u2192  ROLLING TO A NEW MONTH (different period)\n' +
+              'CLICK OK  \u2192  ROLL FORWARD TO THE NEXT MONTH (auto-advances month, year, report #)\n' +
               '   You are starting a different reporting period than ' + periodLabel + '.\n' +
               '   (Example: you imported the April 2026 final to start the May 2026 report.)\n' +
               '   Monthly fields will be cleared so you can enter the new month\'s data:\n' +
@@ -5177,13 +5484,15 @@ function importData() {
               '     \u2022 5.2 RFI list, 5.3 Submittal counts\n' +
               '     \u2022 6.1 Change Order Log, 6.3 Anticipated, 6.4 Consumed\n' +
               '     \u2022 7.0 Financial commentary, 8.0 Quality QC/QA\n\n' +
-              'IF UNSURE, CLICK CANCEL. You can always click Reset for New Month later.';
+              'IF UNSURE, CLICK CANCEL. You can always click Start New Month later.';
           if (confirm(newPeriodMsg)) {
-            if (typeof __doResetForNewMonth === 'function') {
-              __doResetForNewMonth();
-              alert('NEW PERIOD RESET COMPLETE.\n\nMonthly fields cleared (5.3 counts, 6.1 change orders, 6.3 anticipated, 7.0 commentary, 8.0 quality, 4.1 issues, 4.2 risks, etc.).\n\nProject info, milestones, permits, allowances structure, contract values were PRESERVED from the import.\n\nNext steps:\n  1. Update Settings month/year/report number to the new period\n  2. Enter new monthly figures: Billings, Cumulative, Previous Month Contract, Cash Flow Forecast, RFIs, CCNs\n  3. Update Approved Contract Value if it changed\n  4. Walk Section 3.4 through 8.0 panels and enter the new month\'s content');
+            // Round 68: rolling to a new month must ADVANCE the period (month / year / report #)
+            // and promote 3.3->3.1 tasks + 8.0 upcoming quality, not merely clear fields.
+            // saveToNextMonth() does the full advance and shows its own summary alert.
+            if (typeof saveToNextMonth === 'function') {
+              saveToNextMonth();
             } else {
-              alert('Reset helper unavailable. Click Reset for New Month manually.');
+              alert('Advance helper unavailable. Click Start New Month manually.');
             }
           }
         } else {
@@ -5348,7 +5657,7 @@ function saveState() {
 }
 
 function populateSettings() {
-  const f = ['name','num','owner','consultant','pm','pmTitle','pd','pdTitle','address','occupancy','completion','year','rptnum','rfis','ccns','billing','contract','cumBilling','originalContract','prevMonthContract','cashFlowForecast'];
+  const f = ['name','num','owner','consultant','pm','pmTitle','pd','pdTitle','address','occupancy','completion','readytakeover','year','rptnum','rfis','ccns','billing','contract','cumBilling','originalContract','prevMonthContract','cashFlowForecast'];
   f.forEach(k => { const el = document.getElementById('s-'+k); if(el) el.value = state.settings[k]||''; });
   const mo = document.getElementById('s-month');
   if (mo) mo.value = state.settings.month || 'January';
@@ -5517,7 +5826,7 @@ function saveSettings() {
     name: val('s-name'), num: val('s-num'), owner: val('s-owner'),
     consultant: val('s-consultant'), pm: val('s-pm'), pd: val('s-pd'),
     pmTitle: val('s-pmTitle'), pdTitle: val('s-pdTitle'),
-    address: val('s-address'), occupancy: val('s-occupancy'), completion: val('s-completion'),
+    address: val('s-address'), occupancy: val('s-occupancy'), completion: val('s-completion'), readytakeover: val('s-readytakeover'),
     month: val('s-month'), year: val('s-year'), rptnum: val('s-rptnum'),
     rfis: val('s-rfis'), ccns: val('s-ccns'), billing: val('s-billing'),
     contract: val('s-contract'),
@@ -6448,7 +6757,7 @@ function saveToNextMonth() {
   // This ensures state reflects what's currently shown on screen,
   // regardless of whether the user clicked Save Settings
   const settingsFields = ['name','num','owner','consultant','pm','pd','address',
-    'occupancy','completion','year','rptnum','rfis','ccns','billing','contract'];
+    'occupancy','completion','readytakeover','year','rptnum','rfis','ccns','billing','contract'];
   settingsFields.forEach(k => {
     const el = document.getElementById('s-' + k);
     if (el) state.settings[k] = el.value;
@@ -6932,6 +7241,8 @@ Typical corrective actions include:
 - "Workers were reminded to ensure appropriate personal protective equipment (PPE) is worn at all times when handling [material type]."
 - "Attentiveness and focus on routine tasks are required at all times."
 
+OUTPUT FORMATTING (STRICT) — separate EACH numbered incident, and each "Corrective Action" line, with a BLANK LINE between them. Do not run incidents together in one paragraph. Do NOT output <br>, any HTML tags, or backslash characters anywhere.
+
 
 ----- 3.2 MITIGATION STRATEGIES FOR DELAYED WORK -----
 
@@ -6945,6 +7256,8 @@ PER-ENTRY STRUCTURE — bold task name + prose paragraph
 For each listed task, output:
 "**[Task name (with sub-area if applicable)]**:
 [Single prose paragraph describing cause, mitigation focus, and any sequencing changes.]"
+
+OUTPUT FORMATTING (STRICT) — put a BLANK LINE between each task's mitigation entry so they are separate paragraphs. Do not run multiple strategies together in one paragraph. Do NOT output <br>, any HTML tags, or backslash characters anywhere.
 
 The per-entry paragraph follows the established four-part move:
 
@@ -7020,6 +7333,8 @@ LISA'S WRITING STYLE — established exemplars (WCAR Dec 2024 — Jul 2025)
 The following paragraphs are Lisa Reichart's actual published prose from WCAR monthly
 reports. The Copilot draft MUST replicate her voice patterns when generating sections.
 
+EXEC SUMMARY — Paragraph 0 (opening overview). Begin the executive summary with ONE short paragraph giving a high-level read on the month: overall progress and the project's schedule health. Reference how many tracked activities were completed vs. more than 10% behind and the cumulative SPI if provided, then state why the current pace matters by tying it to the owner's key milestone dates (Substantial Performance and, if set, Ready to Take Over). Close with a brief risk-management note (total risks, how many red, and whether any cost or schedule impact is projected). Keep it factual and let the numbers speak. Then continue with the work-completed paragraph below.
+
 EXEC SUMMARY — Paragraph 1 (work completed). Opens with either:
   "Work completed in [month] includes ..."
   OR  "In the month of [month], ..."
@@ -7044,6 +7359,8 @@ EXEMPLAR (February 2025 — alt opening):
 South Addition. Underground plumbing rough-ins, backfill and compaction were ongoing
 throughout the month for the perimeter apron slab, and the arena grade beams and
 mezzanine column extensions are on track for completion in March."
+
+HIGH-LEVEL RULE for Paragraphs 1 and 2: summarize the month's work by work type and area (e.g. "structural steel, CMU, and framing progressed across several levels in Building A"). Do NOT enumerate every individual level or task — keep both the work-completed and the look-ahead paragraphs concise and high-level, mirroring the opening overview.
 
 EXEC SUMMARY — Paragraph 2 (looking ahead). Opens with:
   "Looking ahead to [next month], planned construction activities include ..."
