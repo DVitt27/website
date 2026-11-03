@@ -4225,7 +4225,7 @@ function __co_tableHTML(i){
     var labelStyle = 'padding:6px 10px; border:1px solid var(--border); background:#' + row.shade + '; color:#1a1d27; font-weight:600;';
     h += '<tr><td style="' + labelStyle + '">' + row.label + '</td>'
       + '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.total || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].total = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
-      + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + (cur.value || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
+      + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + __moneyFmt(cur.value || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');" onblur="this.value = __moneyFmt(this.value); ' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
       + '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.additionalDays || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].additionalDays = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td></tr>';
   }
   h += '<tr id="s6_1-total-row-p' + i + '"><td colspan="4" style="padding:8px; border:1px solid var(--border); background:var(--surface2);"></td></tr>';
@@ -4292,6 +4292,7 @@ function __ip_listHTML(i){
       h += '<div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">'
         + '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>'
         + '<textarea rows="2" placeholder="Describe a change in process (e.g. CCN 031 - East Sidewalk)..." style="flex:1;" oninput="' + pth + '[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>'
+        + __reorderBtns('moveSection6InProcess', i, idx, arr.length)
         + '<button type="button" onclick="deleteSection6InProcess(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>'
         + '</div>';
     }
@@ -4336,6 +4337,7 @@ function __an_listHTML(i){
       h += '<div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">'
         + '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>'
         + '<textarea rows="2" placeholder="Describe an anticipated change..." style="flex:1;" oninput="' + pth + '[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>'
+        + __reorderBtns('moveSection6Anticipated', i, idx, arr.length)
         + '<button type="button" onclick="deleteSection6Anticipated(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>'
         + '</div>';
     }
@@ -4361,6 +4363,17 @@ function renderSection6Anticipated(){
 }
 function addSection6Anticipated(i){ __ensureSection6State(); if (i === undefined || i === null) i = 0; __an_arr(i).push({ description: '' }); if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
 function deleteSection6Anticipated(i, idx){ __ensureSection6State(); if (idx === undefined){ idx = i; i = 0; } __an_arr(i).splice(idx, 1); if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
+// Reorder (move up/down) buttons for change-management lists
+function __reorderBtns(fn, i, idx, len){
+  var up = (idx === 0), dn = (idx === len - 1);
+  var base = 'padding:1px 7px; border:1px solid var(--border); background:transparent; color:var(--text-dim); border-radius:3px; font-size:10px; line-height:1.25;';
+  return '<div style="display:flex; flex-direction:column; gap:2px;">'
+    + '<button type="button" title="Move up"' + (up ? ' disabled' : '') + ' onclick="' + fn + '(' + i + ',' + idx + ',-1)" style="' + base + ' cursor:' + (up ? 'not-allowed' : 'pointer') + ';' + (up ? ' opacity:0.3;' : '') + '">&#9650;</button>'
+    + '<button type="button" title="Move down"' + (dn ? ' disabled' : '') + ' onclick="' + fn + '(' + i + ',' + idx + ',1)" style="' + base + ' cursor:' + (dn ? 'not-allowed' : 'pointer') + ';' + (dn ? ' opacity:0.3;' : '') + '">&#9660;</button>'
+    + '</div>';
+}
+function moveSection6InProcess(i, idx, dir){ __ensureSection6State(); var arr = __ip_arr(i); var j = idx + dir; if (j < 0 || j >= arr.length) return; var t = arr[idx]; arr[idx] = arr[j]; arr[j] = t; if (typeof saveState === 'function') saveState(); renderSection6InProcess(); }
+function moveSection6Anticipated(i, idx, dir){ __ensureSection6State(); var arr = __an_arr(i); var j = idx + dir; if (j < 0 || j >= arr.length) return; var t = arr[idx]; arr[idx] = arr[j]; arr[j] = t; if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
 
 // --- 6.4 Cash Allowances (round 15: surgical balance/total update, no input re-render) ---
 // ===== Generic per-table Tender-Package split helpers (round: per-table split) =====
