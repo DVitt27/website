@@ -1,6 +1,6 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="ms-sp-authoring-source" content="agent">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bockstael Monthly Report Assistant — Template (v1.0.0)</title>
@@ -243,7 +243,7 @@
       </div>
       <!-- Round 20: visible version banner — confirms latest code loaded (not cached). -->
       <div style="padding:8px 14px; font-size:10px; color:var(--text-muted); border-top:1px solid var(--border); text-align:center;">
-        v1.0.0 <span style="color:var(--yellow); font-weight:700;">TEMPLATE</span> · 2026-05-26
+        v1.0.3 <span style="color:var(--yellow); font-weight:700;">TEMPLATE</span> · 2026-12-08
       </div>
     </div>
 
@@ -694,8 +694,8 @@
 
           <hr class="divider" style="margin-top:18px;">
 
-          <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700; letter-spacing:0.6px; margin-bottom:8px;">Risk Heat Map Image (browser preview only)</div>
-          <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Optional — for your own reference while editing. The export always emits a <strong>bold + yellow-highlighted</strong> placeholder line — <em>"Insert screenshot image of Project Risk Heat Map here."</em> — at the end of section 4.2; paste the actual image into the .docx at that marker after generation.</p>
+          <div style="font-size:12px; color:var(--text-dim); text-transform:uppercase; font-weight:700; letter-spacing:0.6px; margin-bottom:8px;">Risk Heat Map Image</div>
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Upload a PNG or JPG of the Risk Heat Map and it is inserted at the end of section 4.2 in the Word export (6" wide). If no image is uploaded, the export shows a <strong>bold + yellow-highlighted</strong> placeholder — <em>"Insert screenshot image of Project Risk Heat Map here."</em> — so you can paste it in Word.</p>
           <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px;">
             <input type="file" id="s4_2-heatmap-file" accept="image/*" style="font-size:12px; color:var(--text-dim);"
               onchange="__handleSection4HeatmapUpload(event)">
@@ -1786,6 +1786,77 @@ async function embedCoverImage(zip, docXml, dataUrl) {
   return docXml;
 }
 
+// v1.0.1 (2026-12-04): embed the 4.2 Risk Heat Map image in place of its yellow placeholder.
+// Keeps the placeholder paragraph's indent; scales to 6.0" wide (max 8.0" tall), aspect preserved.
+function __imgPixelSize(bytes, ext) {
+  try {
+    if (ext === 'png' && bytes.length > 24) {
+      const w = (bytes[16] << 24 | bytes[17] << 16 | bytes[18] << 8 | bytes[19]) >>> 0;
+      const h = (bytes[20] << 24 | bytes[21] << 16 | bytes[22] << 8 | bytes[23]) >>> 0;
+      if (w && h) return { w: w, h: h };
+    }
+    if (ext === 'jpeg') {
+      let i = 2;
+      while (i + 9 < bytes.length) {
+        if (bytes[i] !== 0xFF) { i++; continue; }
+        const mk = bytes[i + 1];
+        const len = bytes[i + 2] << 8 | bytes[i + 3];
+        if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) {
+          return { h: bytes[i + 5] << 8 | bytes[i + 6], w: bytes[i + 7] << 8 | bytes[i + 8] };
+        }
+        i += 2 + len;
+      }
+    }
+  } catch (e) {}
+  return { w: 16, h: 9 };
+}
+async function embedHeatMapImage(zip, docXml, dataUrl) {
+  const MARKER = 'Insert screenshot image of Project Risk Heat Map here.';
+  if (!dataUrl || docXml.indexOf(MARKER) === -1) return docXml;
+  const m = dataUrl.match(/^data:image\/(jpeg|jpg|png);base64,(.+)$/);
+  if (!m) { console.warn('[v1.0.1] Heat map: unsupported image format (use PNG or JPG)'); return docXml; }
+  const ext = (m[1] === 'jpg') ? 'jpeg' : m[1];
+  const fext = (ext === 'jpeg') ? 'jpg' : 'png';
+  const bytes = base64ToBytes(m[2]);
+  zip.file('word/media/heatmap_4_2.' + fext, bytes);
+  const relsPath = 'word/_rels/document.xml.rels';
+  let relsXml = await zip.file(relsPath).async('string');
+  const usedIds = (relsXml.match(/Id="rId(\d+)"/g) || []).map(x => parseInt(x.match(/\d+/)[0]));
+  const rId = 'rId' + (Math.max(0, ...usedIds) + 1);
+  relsXml = relsXml.replace('</Relationships>', '<Relationship Id="' + rId
+    + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/heatmap_4_2.' + fext + '"/></Relationships>');
+  zip.file(relsPath, relsXml);
+  const px = __imgPixelSize(bytes, ext);
+  let cx = 5486400;                                  // 6.0"
+  let cy = Math.round(cx * px.h / px.w);
+  const maxCy = 7315200;                             // 8.0"
+  if (cy > maxCy) { cx = Math.round(cx * maxCy / cy); cy = maxCy; }
+  const phPos = docXml.indexOf(MARKER);
+  const pStart = Math.max(docXml.lastIndexOf('<w:p ', phPos), docXml.lastIndexOf('<w:p>', phPos));
+  const pEnd = docXml.indexOf('</w:p>', phPos);
+  if (pStart === -1 || pEnd === -1) return docXml;
+  const oldP = docXml.substring(pStart, pEnd + 6);
+  const indM = oldP.match(/<w:ind [^>]*\/>/);
+  const pPr = '<w:pPr><w:pStyle w:val="Normal"/><w:keepNext/>'
+    + '<w:spacing w:before="120" w:after="120" w:line="240" w:lineRule="auto"/>'
+    + (indM ? indM[0] : '') + '</w:pPr>';
+  const drawing = '<w:p>' + pPr + '<w:r><w:drawing>'
+    + '<wp:inline distT="0" distB="0" distL="0" distR="0">'
+    + '<wp:extent cx="' + cx + '" cy="' + cy + '"/>'
+    + '<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+    + '<wp:docPr id="101" name="RiskHeatMap" descr="Project Risk Heat Map"/>'
+    + '<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+    + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+    + '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+    + '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+    + '<pic:nvPicPr><pic:cNvPr id="101" name="RiskHeatMap"/><pic:cNvPicPr/></pic:nvPicPr>'
+    + '<pic:blipFill><a:blip r:embed="' + rId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+    + '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm>'
+    + '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+    + '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  return docXml.substring(0, pStart) + drawing + docXml.substring(pEnd + 6);
+}
+
 // Round 24: NUCLEAR rebuild of section Heading3 paragraphs at export time.
 // Why: template's 5.0 SUBMITTAL MANAGEMENT heading has some intrinsic property
 // (lineRule=exact, baseline, font metric, etc.) that clips the heading top even
@@ -2066,7 +2137,9 @@ async function generateReportDocx(data) {
       const pPr = '<w:pPr>'
         + '<w:pStyle w:val="Normal"/>'
         + '<w:spacing w:before="0" w:after="120" w:line="240" w:lineRule="auto"/>'
-        + '<w:tabs><w:tab w:val="right" w:pos="' + tabRight + '"/></w:tabs>'
+        // v1.0.1 (2026-12-04): explicit LEFT tab at indL so RFI text starts at 0.5" and the
+        // priority badge stays on the same line at the right tab (was right-aligning text).
+        + '<w:tabs><w:tab w:val="left" w:pos="' + indL + '"/><w:tab w:val="right" w:pos="' + tabRight + '"/></w:tabs>'
         + '<w:ind w:left="' + indL + '" w:hanging="' + indL + '"/>'
         + '</w:pPr>';
       // Plain run formatting (number + text)
@@ -2678,10 +2751,19 @@ async function generateReportDocx(data) {
   if (data.coverImage) {
     docXml = await embedCoverImage(zip, docXml, data.coverImage);
   }
+  if (data.heatMapImage) {
+    docXml = await embedHeatMapImage(zip, docXml, data.heatMapImage);
+  }
 
   // -------- Write everything back & generate blob --------
   zip.file('docProps/core.xml', coreXml);
   zip.file('customXml/item1.xml', item1Xml);
+  // v1.0.1: always declare image types (embedders patch the zip copy, which this write replaces)
+  [['png', 'image/png'], ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg']].forEach(function (t) {
+    if (!new RegExp('Extension="' + t[0] + '"', 'i').test(ctXml)) {
+      ctXml = ctXml.replace('</Types>', '<Default Extension="' + t[0] + '" ContentType="' + t[1] + '"/></Types>');
+    }
+  });
   zip.file('[Content_Types].xml', ctXml);
   // Round 23: fix Heading3 spacing before serialization
   docXml = __fixHeading3Spacing(docXml);
@@ -3697,7 +3779,7 @@ function __buildSection5TSV(s5, settings) {
     var c52 = __clampTP(s5.s5_2_tpCount);
     var ex52 = Array.isArray(s5.s5_2_extraPkgs) ? s5.s5_2_extraPkgs : [];
     for (var q52 = 0; q52 < c52; q52++){
-      parts.push('tphead:Tender Package ' + (q52 + 1));
+      parts.push(__tpHeadLine('s5_2', q52));
       __emitRFI52(q52 === 0 ? s5 : ex52[q52 - 1]);
     }
   }
@@ -3725,7 +3807,7 @@ function __buildSection5TSV(s5, settings) {
     var c53 = __clampTP(s5.s5_3_tpCount);
     var ex53 = Array.isArray(s5.s5_3_extraPkgs) ? s5.s5_3_extraPkgs : [];
     for (var w53 = 0; w53 < c53; w53++){
-      parts.push('tphead:Tender Package ' + (w53 + 1));
+      parts.push(__tpHeadLine('s5_3', w53));
       __emitSUB53(w53 === 0 ? s5 : ex53[w53 - 1]);
     }
   }
@@ -3868,7 +3950,7 @@ function renderSection5Rfis(){
   __rfi_ensureExtras(count);
   var html = '';
   for (var i = 0; i < count; i++){
-    if (split) html += __tpLabelHTML(i);
+    if (split) html += __tpLabelHTML(i, 's5_2');
     html += __rfi_blockHTML(i);
   }
   body.innerHTML = html;
@@ -3949,7 +4031,7 @@ function renderSection53(){
   __sub_ensureExtras(count);
   var html = '';
   for (var i = 0; i < count; i++){
-    if (split) html += __tpLabelHTML(i);
+    if (split) html += __tpLabelHTML(i, 's5_3');
     html += __sub_blockHTML(i);
   }
   body.innerHTML = html;
@@ -3978,10 +4060,20 @@ function populateSection5UI() {
 // --- Currency / integer parse + format helpers ---
 function __sec6ParseCurrency(s) {
   if (s === null || s === undefined) return 0;
-  const cleaned = s.toString().replace(/[$,\s]/g, '');
+  let cleaned = s.toString().replace(/[$,\s]/g, '');
   if (!cleaned) return 0;
+  // v1.0.1: accounting negatives, e.g. ($12,500.00)
+  let neg = false;
+  if (/^\(.*\)$/.test(cleaned)) { neg = true; cleaned = cleaned.slice(1, -1); }
   const n = parseFloat(cleaned);
-  return isNaN(n) ? 0 : n;
+  return isNaN(n) ? 0 : (neg ? -n : n);
+}
+// v1.0.1: format a typed value as accounting currency; leaves blank/non-numeric text alone
+function __sec6AcctFmt(s) {
+  if (s === null || s === undefined) return '';
+  const str = s.toString().trim();
+  if (!str || isNaN(parseFloat(str.replace(/[$,\s()]/g, '')))) return str;
+  return __sec6FormatCurrency(__sec6ParseCurrency(str));
 }
 function __sec6FormatCurrency(n) {
   const neg = n < 0;
@@ -4074,7 +4166,7 @@ function __buildSection6TSV(s6) {
       var rr = __SECTION6_CO_ROWS[r];
       var row = co[rr.key] || { total: '', value: '', additionalDays: '' };
       tS += __sec6ParseInt(row.total); vS += __sec6ParseCurrency(row.value); dS += __sec6ParseInt(row.additionalDays);
-      parts.push(rr.label + '\t' + (row.total || '0') + '\t' + (row.value || '$0.00') + '\t' + (row.additionalDays || '0'));
+      parts.push(rr.label + '\t' + (row.total || '0') + '\t' + (row.value ? __sec6AcctFmt(row.value) : '$0.00') + '\t' + (row.additionalDays || '0'));
     }
     parts.push('Total Changes\t' + tS + '\t' + __sec6FormatCurrency(vS) + '\t' + dS);
   }
@@ -4085,7 +4177,7 @@ function __buildSection6TSV(s6) {
     var c61 = __clampTP(s6.s6_1_tpCount);
     var ex61 = Array.isArray(s6.s6_1_extraPkgs) ? s6.s6_1_extraPkgs : [];
     for (var p1 = 0; p1 < c61; p1++){
-      parts.push('tphead:Tender Package ' + (p1 + 1));
+      parts.push(__tpHeadLine('s6_1', p1));
       __emitCO61(p1 === 0 ? s6.s6_1_changeOrderLog : (ex61[p1 - 1] || {}).s6_1_changeOrderLog);
     }
   }
@@ -4105,7 +4197,7 @@ function __buildSection6TSV(s6) {
     var c62 = __clampTP(s6.s6_2_tpCount);
     var ex62 = Array.isArray(s6.s6_2_extraPkgs) ? s6.s6_2_extraPkgs : [];
     for (var p2 = 0; p2 < c62; p2++){
-      parts.push('tphead:Tender Package ' + (p2 + 1));
+      parts.push(__tpHeadLine('s6_2', p2));
       __emitIP62(p2 === 0 ? s6.s6_2_inProcess : ex62[p2 - 1]);
     }
   }
@@ -4125,7 +4217,7 @@ function __buildSection6TSV(s6) {
     var c63 = __clampTP(s6.s6_3_tpCount);
     var ex63 = Array.isArray(s6.s6_3_extraPkgs) ? s6.s6_3_extraPkgs : [];
     for (var p3 = 0; p3 < c63; p3++){
-      parts.push('tphead:Tender Package ' + (p3 + 1));
+      parts.push(__tpHeadLine('s6_3', p3));
       __emitAN63(p3 === 0 ? s6.s6_3_anticipated : ex63[p3 - 1]);
     }
   }
@@ -4164,7 +4256,7 @@ function __buildSection6TSV(s6) {
     var cnt64 = __clampTP(s6.s6_4_tpCount);
     var extras64 = Array.isArray(s6.s6_4_extraPkgs) ? s6.s6_4_extraPkgs : [];
     for (var pi = 0; pi < cnt64; pi++){
-      parts.push('tphead:Tender Package ' + (pi + 1));
+      parts.push(__tpHeadLine('s6_4', pi));
       __emitCA64(pi === 0 ? s6.s6_4_allowances : extras64[pi - 1]);
     }
   }
@@ -4178,8 +4270,8 @@ function __buildSection6TSV(s6) {
     } else {
       var cnt65 = __clampTP(s6.s6_5_tpCount);
       for (var qi = 0; qi < cnt65; qi++){
-        parts.push('tphead:Tender Package ' + (qi + 1));
-        parts.push('bh:[PM: Insert project-specific contingency table for Tender Package ' + (qi + 1) + ' here.]');
+        parts.push(__tpHeadLine('s6_5', qi));
+        parts.push('bh:[PM: Insert project-specific contingency table for Tender Package ' + (__tpNum('s6_5', qi) || '___') + ' here.]');
       }
     }
   }
@@ -4225,7 +4317,7 @@ function __co_tableHTML(i){
     var labelStyle = 'padding:6px 10px; border:1px solid var(--border); background:#' + row.shade + '; color:#1a1d27; font-weight:600;';
     h += '<tr><td style="' + labelStyle + '">' + row.label + '</td>'
       + '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.total || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].total = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
-      + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + __moneyFmt(cur.value || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');" onblur="this.value = __moneyFmt(this.value); ' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
+      + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + __sec6AcctFmt(cur.value).replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');" onblur="this.value = __sec6AcctFmt(this.value); ' + pth + '[\'' + row.key + '\'].value = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td>'
       + '<td style="' + cellStyle + '"><input type="text" placeholder="0" value="' + (cur.additionalDays || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '" oninput="' + pth + '[\'' + row.key + '\'].additionalDays = this.value; saveState(); __updateSection61TotalRow(' + i + ');"></td></tr>';
   }
   h += '<tr id="s6_1-total-row-p' + i + '"><td colspan="4" style="padding:8px; border:1px solid var(--border); background:var(--surface2);"></td></tr>';
@@ -4243,7 +4335,7 @@ function renderSection61ChangeOrder(){
   __co_ensureExtras(count);
   var html = '';
   for (var i = 0; i < count; i++){
-    if (split) html += __tpLabelHTML(i);
+    if (split) html += __tpLabelHTML(i, 's6_1');
     html += __co_tableHTML(i);
   }
   body.innerHTML = html;
@@ -4275,6 +4367,23 @@ function __updateSection61TotalRow(i){
 }
 
 // --- 6.2 Change in Process (per-table TP split) ---
+// v1.0.1 (2026-12-04): move up/down for Section 6.2 / 6.3 / 6.4 lists
+function __s6MoveItem(arr, idx, dir, renderFn){
+  var j = idx + dir;
+  if (!arr || j < 0 || j >= arr.length) return;
+  var t = arr[idx]; arr[idx] = arr[j]; arr[j] = t;
+  if (typeof saveState === 'function') saveState();
+  renderFn();
+}
+function __s6MoveBtns(fnName, i, idx, len){
+  var st = 'padding:2px 5px; border:1px solid var(--border); background:transparent; color:var(--text-dim); border-radius:3px; cursor:pointer; font-size:11px; line-height:1; margin-right:2px;';
+  var dis = ' opacity:0.3; cursor:not-allowed;';
+  return '<button type="button" title="Move up" onclick="' + fnName + '(' + i + ',' + idx + ',-1)"' + (idx === 0 ? ' disabled' : '') + ' style="' + st + (idx === 0 ? dis : '') + '">\u25B2</button>'
+    + '<button type="button" title="Move down" onclick="' + fnName + '(' + i + ',' + idx + ',1)"' + (idx === len - 1 ? ' disabled' : '') + ' style="' + st + (idx === len - 1 ? dis : '') + '">\u25BC</button>';
+}
+function moveSection6InProcess(i, idx, dir){ __ensureSection6State(); __s6MoveItem(__ip_arr(i), idx, dir, renderSection6InProcess); }
+function moveSection6Anticipated(i, idx, dir){ __ensureSection6State(); __s6MoveItem(__an_arr(i), idx, dir, renderSection6Anticipated); }
+function moveSection6Allowance(i, idx, dir){ __ensureSection6State(); __s6MoveItem(__ca_arr(i), idx, dir, renderSection6Allowances); }
 function __ip_arr(i){ return (i === 0) ? state.section6.s6_2_inProcess : state.section6.s6_2_extraPkgs[i - 1]; }
 function __ip_path(i){ return (i === 0) ? 'state.section6.s6_2_inProcess' : ('state.section6.s6_2_extraPkgs[' + (i - 1) + ']'); }
 function __ip_ensureExtras(count){ var ex = state.section6.s6_2_extraPkgs; while (ex.length < count - 1) ex.push([]); }
@@ -4292,7 +4401,7 @@ function __ip_listHTML(i){
       h += '<div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">'
         + '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>'
         + '<textarea rows="2" placeholder="Describe a change in process (e.g. CCN 031 - East Sidewalk)..." style="flex:1;" oninput="' + pth + '[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>'
-        + __reorderBtns('moveSection6InProcess', i, idx, arr.length)
+        + '<div style="flex:0 0 auto; padding-top:6px; white-space:nowrap;">' + __s6MoveBtns('moveSection6InProcess', i, idx, arr.length) + '</div>'
         + '<button type="button" onclick="deleteSection6InProcess(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>'
         + '</div>';
     }
@@ -4311,7 +4420,7 @@ function renderSection6InProcess(){
   __ip_ensureExtras(count);
   var html = '';
   for (var i = 0; i < count; i++){
-    if (split) html += __tpLabelHTML(i);
+    if (split) html += __tpLabelHTML(i, 's6_2');
     html += __ip_listHTML(i);
   }
   body.innerHTML = html;
@@ -4337,7 +4446,7 @@ function __an_listHTML(i){
       h += '<div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">'
         + '<div style="flex:0 0 16px; padding-top:8px; color:var(--text-dim); font-weight:700;">•</div>'
         + '<textarea rows="2" placeholder="Describe an anticipated change..." style="flex:1;" oninput="' + pth + '[' + idx + '].description = this.value; saveState();">' + txtVal + '</textarea>'
-        + __reorderBtns('moveSection6Anticipated', i, idx, arr.length)
+        + '<div style="flex:0 0 auto; padding-top:6px; white-space:nowrap;">' + __s6MoveBtns('moveSection6Anticipated', i, idx, arr.length) + '</div>'
         + '<button type="button" onclick="deleteSection6Anticipated(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button>'
         + '</div>';
     }
@@ -4356,24 +4465,13 @@ function renderSection6Anticipated(){
   __an_ensureExtras(count);
   var html = '';
   for (var i = 0; i < count; i++){
-    if (split) html += __tpLabelHTML(i);
+    if (split) html += __tpLabelHTML(i, 's6_3');
     html += __an_listHTML(i);
   }
   body.innerHTML = html;
 }
 function addSection6Anticipated(i){ __ensureSection6State(); if (i === undefined || i === null) i = 0; __an_arr(i).push({ description: '' }); if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
 function deleteSection6Anticipated(i, idx){ __ensureSection6State(); if (idx === undefined){ idx = i; i = 0; } __an_arr(i).splice(idx, 1); if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
-// Reorder (move up/down) buttons for change-management lists
-function __reorderBtns(fn, i, idx, len){
-  var up = (idx === 0), dn = (idx === len - 1);
-  var base = 'padding:1px 7px; border:1px solid var(--border); background:transparent; color:var(--text-dim); border-radius:3px; font-size:10px; line-height:1.25;';
-  return '<div style="display:flex; flex-direction:column; gap:2px;">'
-    + '<button type="button" title="Move up"' + (up ? ' disabled' : '') + ' onclick="' + fn + '(' + i + ',' + idx + ',-1)" style="' + base + ' cursor:' + (up ? 'not-allowed' : 'pointer') + ';' + (up ? ' opacity:0.3;' : '') + '">&#9650;</button>'
-    + '<button type="button" title="Move down"' + (dn ? ' disabled' : '') + ' onclick="' + fn + '(' + i + ',' + idx + ',1)" style="' + base + ' cursor:' + (dn ? 'not-allowed' : 'pointer') + ';' + (dn ? ' opacity:0.3;' : '') + '">&#9660;</button>'
-    + '</div>';
-}
-function moveSection6InProcess(i, idx, dir){ __ensureSection6State(); var arr = __ip_arr(i); var j = idx + dir; if (j < 0 || j >= arr.length) return; var t = arr[idx]; arr[idx] = arr[j]; arr[j] = t; if (typeof saveState === 'function') saveState(); renderSection6InProcess(); }
-function moveSection6Anticipated(i, idx, dir){ __ensureSection6State(); var arr = __an_arr(i); var j = idx + dir; if (j < 0 || j >= arr.length) return; var t = arr[idx]; arr[idx] = arr[j]; arr[j] = t; if (typeof saveState === 'function') saveState(); renderSection6Anticipated(); }
 
 // --- 6.4 Cash Allowances (round 15: surgical balance/total update, no input re-render) ---
 // ===== Generic per-table Tender-Package split helpers (round: per-table split) =====
@@ -4389,8 +4487,23 @@ function __tpToggleHTML(checked, count, splitFn, countFn){
   }
   return h;
 }
-function __tpLabelHTML(i){
-  return '<div style="margin:8px 0 8px; padding:6px 12px; background:rgba(34,197,94,0.12); border-left:4px solid #22c55e; border-radius:4px; font-size:13px; font-weight:800; color:var(--text); text-transform:uppercase; letter-spacing:0.4px;">Tender Package ' + (i + 1) + '</div>';
+// v1.0.3: tender package NUMBER is entered by the PC/PM (blank by default) -- packages may start at 4, 5, 6...
+function __tpNumsArr(key){
+  var sec = (key.indexOf('s5_') === 0) ? state.section5 : state.section6;
+  if (!sec) return [];
+  if (!Array.isArray(sec[key + '_tpNums'])) sec[key + '_tpNums'] = [];
+  return sec[key + '_tpNums'];
+}
+function __tpNum(key, i){ var a = __tpNumsArr(key); var v = a[i]; return (v === undefined || v === null) ? '' : String(v).trim(); }
+function __tpSetNum(key, i, v){ var a = __tpNumsArr(key); while (a.length <= i) a.push(''); a[i] = String(v || '').trim(); if (typeof saveState === 'function') saveState(); }
+function __tpHeadLine(key, i){ var n = __tpNum(key, i); return n ? ('tphead:Tender Package ' + n) : 'bh:Tender Package ___'; }
+function __tpEsc(v){ return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function __tpLabelHTML(i, key){
+  var v = key ? __tpNum(key, i) : '';
+  var h = '<div style="display:flex; align-items:center; gap:8px; margin:8px 0 8px; padding:6px 12px; background:rgba(34,197,94,0.12); border-left:4px solid #22c55e; border-radius:4px; font-size:13px; font-weight:800; color:var(--text); text-transform:uppercase; letter-spacing:0.4px;">Tender Package ';
+  h += '<input type="text" maxlength="6" placeholder="#" value="' + __tpEsc(v) + '" title="Enter the tender package number (e.g. 4)" style="width:56px; padding:3px 6px; border:1px solid ' + (v ? 'var(--border)' : '#eab308') + '; border-radius:4px; background:var(--surface); color:var(--text); font-weight:800; text-align:center;" oninput="__tpSetNum(\'' + key + '\',' + i + ',this.value); this.style.borderColor = this.value.trim() ? \'var(--border)\' : \'#eab308\';">';
+  h += '</div>';
+  return h;
 }
 
 // ===== 6.4 Cash Allowances (per-table TP split) =====
@@ -4422,7 +4535,7 @@ function __ca_tableHTML(i){
     + '<th style="' + thY + '">Consumed To Date</th>'
     + '<th style="' + thR + '">Balance (auto)</th>'
     + (hasNotes ? ('<th style="' + thL + '">Notes</th>') : '')
-    + '<th style="padding:6px 8px; width:36px; border-bottom:1px solid var(--border);"></th></tr></thead><tbody>';
+    + '<th style="padding:6px 8px; width:96px; border-bottom:1px solid var(--border);"></th></tr></thead><tbody>';
   if (arr.length === 0){
     h += '<tr><td colspan="' + (hasNotes ? 6 : 5) + '" style="padding:10px; text-align:center; font-size:12px; color:var(--text-muted); font-style:italic; border:1px dashed var(--border);">No cash allowance rows yet. Click the button below to add one.</td></tr>';
   } else {
@@ -4441,7 +4554,7 @@ function __ca_tableHTML(i){
         + '<td style="' + cellStyle + '"><input type="text" placeholder="$0.00" value="' + cVal + '" style="' + yellowAmountStyle + '" oninput="' + pth + '[' + idx + '].consumed = this.value; saveState(); __updateSection64Totals(' + i + ');" onblur="this.value = __moneyFmt(this.value); ' + pth + '[' + idx + '].consumed = this.value; saveState(); __updateSection64Totals(' + i + ');"></td>'
         + '<td id="s6_4-balance-p' + i + '-' + idx + '" style="' + balanceStyle + '">$0.00</td>'
         + notesTd
-        + '<td style="' + cellStyle + ' text-align:center;"><button type="button" onclick="deleteSection6Allowance(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button></td>'
+        + '<td style="' + cellStyle + ' text-align:center; white-space:nowrap;">' + __s6MoveBtns('moveSection6Allowance', i, idx, arr.length) + '<button type="button" onclick="deleteSection6Allowance(' + i + ',' + idx + ')" style="padding:4px 8px; border:1px solid #c33; background:transparent; color:#ff6b6b; border-radius:3px; cursor:pointer; font-size:13px; font-weight:700;">×</button></td>'
         + '</tr>';
     }
   }
@@ -4470,7 +4583,7 @@ function renderSection6Allowances(){
   __ca_ensureExtras(count);
   var html = '';
   for (var i = 0; i < count; i++){
-    if (split) html += __tpLabelHTML(i);
+    if (split) html += __tpLabelHTML(i, 's6_4');
     html += __ca_tableHTML(i);
   }
   body.innerHTML = html;
@@ -4529,7 +4642,9 @@ function renderSection65(){
   var c = document.getElementById('s6_5-split-toggle');
   if (!c) return;
   if (!state.section6.s6_5_hasContingency){ c.innerHTML = ''; return; }
-  c.innerHTML = __tpToggleHTML(!!state.section6.s6_5_tpSplit, state.section6.s6_5_tpCount, '__ct_setSplit', '__ct_setCount');
+  var h65 = __tpToggleHTML(!!state.section6.s6_5_tpSplit, state.section6.s6_5_tpCount, '__ct_setSplit', '__ct_setCount');
+  if (state.section6.s6_5_tpSplit){ var n65 = __clampTP(state.section6.s6_5_tpCount); for (var k65 = 0; k65 < n65; k65++) h65 += __tpLabelHTML(k65, 's6_5'); }
+  c.innerHTML = h65;
 }
 
 
@@ -5097,6 +5212,7 @@ function buildReportData(state) {
     section9CopilotParagraphs,
     upcomingAreas,
     coverImage: s.coverImage || '',  // v1.2.1: pass user-uploaded cover image
+    heatMapImage: (state.section4 && state.section4.s4_2_heatMapImage) || '',  // v1.0.1: 4.2 heat map into Word
   };
 }
 
@@ -5166,41 +5282,27 @@ function autoGenerateExecSummary(state, month, year, nextMonth) {
   }
 
   const result = [];
-  // -------- Opening intro: narrative framing — what is happening, how it is going, why it matters --------
+  // -------- Opening intro: high-level progress + schedule health for the month --------
   (function(){
     var tracked = tasks.filter(function(t){ return isNum(t.actual); });
     var totalN = tracked.length;
     var doneN = tracked.filter(function(t){ return num(t.actual) >= 100; }).length;
     var behindN = tracked.filter(function(t){ return (num(t.planned || 0) - num(t.actual)) > 10; }).length;
     var spi = (state.section342 && (state.section342.spi || '').toString().trim()) || '';
-    var spiN = spi ? parseFloat(spi) : NaN;
     var scDate = (state.settings && (state.settings.completion || '').toString().trim()) || '';
-    var rtoDate = (state.settings && (state.settings.readytakeover || '').toString().trim()) || '';
-    var s4 = state.section4 || {};
-    var totR = (s4.s4_2_totalRisks || '').toString().trim();
-    var redR = (s4.s4_2_redRisks || '').toString().trim();
-    var verdict;
-    if (!isNaN(spiN)) {
-      if (spiN >= 1.0) verdict = 'the project is tracking on or ahead of schedule';
-      else if (spiN >= 0.95) verdict = 'the project remains broadly on track';
-      else verdict = 'the project is currently under some schedule pressure';
-    } else {
-      verdict = (behindN === 0) ? 'the project is tracking on plan' : 'the project remains broadly on track, with a small number of activities behind schedule';
-    }
-    var intro = 'This report summarizes the progress and overall health of the project for ' + month + ' ' + year + '. Overall, ' + verdict;
+    var intro = 'In ' + month + ' ' + year + ', work continued to progress across the project';
     if (totalN > 0) {
-      intro += ', with ' + doneN + ' of ' + totalN + ' tracked activities completed as planned this period';
-      if (behindN > 0) intro += ' and ' + behindN + ' more than 10% behind, for which recovery measures are set out in Section 3.2';
+      intro += '. Of the ' + totalN + ' ' + (totalN === 1 ? 'activity' : 'activities') + ' tracked this period, ' + doneN + ' ' + (doneN === 1 ? 'was' : 'were') + ' completed as planned';
+      if (behindN > 0) {
+        intro += ', while ' + behindN + ' ' + (behindN === 1 ? 'task fell' : 'tasks fell') + ' more than 10% behind the planned schedule and ' + (behindN === 1 ? 'is' : 'are') + ' addressed with mitigation strategies in Section 3.2.';
+      } else {
+        intro += ', keeping the project on plan for the period.';
+      }
+    } else {
+      intro += ' across its active work areas.';
     }
-    intro += '.';
-    if (scDate || rtoDate) {
-      var dm = [];
-      if (scDate) dm.push('Substantial Performance on ' + scDate);
-      if (rtoDate) dm.push('readiness to take over on ' + rtoDate);
-      intro += ' Sustaining this progress keeps the project on course for ' + (dm.length === 2 ? dm[0] + ' and ' + dm[1] : dm[0]) + ', ' + (dm.length === 2 ? 'the key milestone dates that anchor' : 'the key milestone date that anchors') + ' the overall project schedule.';
-    }
-    if (totR) {
-      intro += ' A total of ' + totR + ' project risks are under active management' + (redR ? ' (' + redR + ' currently red)' : '') + ', with no projected cost or schedule impact this period.';
+    if (spi) {
+      intro += ' The cumulative Schedule Performance Index is ' + spi + (scDate ? ', and the project remains on schedule for Substantial Performance on ' + scDate : '') + '.';
     }
     result.push(intro);
   })();
@@ -5354,22 +5456,24 @@ var docx=function(e){"use strict";var t=Object.defineProperty,r=Object.definePro
 // ============================================================
 // STATE
 // ============================================================
-// Embedded snapshot signature — used to detect stale localStorage from a different snapshot
+// Embedded snapshot signature — used to detect stale storage from a different snapshot
 const EMBEDDED_SEED = "TEMPLATE|BLANK|v1.0.0|TEMPLATE_INIT";
+const storage = (() => { let s = null; try { s = window.localStorage; } catch (e) {} return { getItem(k) { try { return s ? s.getItem(k) : null; } catch (e) { return null; } }, setItem(k, v) { try { if (s) s.setItem(k, v); } catch (e) {} }, removeItem(k) { try { if (s) s.removeItem(k); } catch (e) {} }, clear() { try { if (s) s.clear(); } catch (e) {} } }; })();
+
 // Embedded project state (490 Shaftesbury — April 2026). Settings blank — PM fills in manually.
 let state = {"settings": {"name": "", "num": "", "owner": "", "consultant": "", "pm": "", "pmTitle": "Project Manager", "pd": "", "pdTitle": "Project Director", "address": "", "completion": "", "month": "January", "year": "2026", "rptnum": "", "rfis": "", "ccns": "", "billing": "", "contract": "", "coverImage": ""}, "areas": [], "subgroups": [], "tasks": [], "incidents": [], "mitigations": {}, "generated": {}, "editingTaskId": null, "__seed": "TEMPLATE|BLANK|v1.0.0|TEMPLATE_INIT"};
-// API key held in memory — survives regardless of localStorage file:// restrictions
+// API key held in memory — survives regardless of storage file:// restrictions
 let _apiKey = '';
 
 function setApiKey(k) {
   _apiKey = (k || '').trim();
-  try { if (_apiKey) localStorage.setItem('rpt_api_key', _apiKey); } catch(e) {}
+  try { if (_apiKey) storage.setItem('rpt_api_key', _apiKey); } catch(e) {}
   updateKeyStatus();
 }
 
 function getApiKey() {
   if (_apiKey) return _apiKey;
-  try { return localStorage.getItem('rpt_api_key') || ''; } catch(e) { return ''; }
+  try { return storage.getItem('rpt_api_key') || ''; } catch(e) { return ''; }
 }
 
 function updateKeyStatus() {
@@ -5526,8 +5630,8 @@ function loadState() {
   try {
     const oldKey = 'rpt_assistant_state_odena_legacy_unused';  // template has no legacy
     const newKey = 'rpt_assistant_state_template';
-    if (!localStorage.getItem(newKey) && localStorage.getItem(oldKey)) {
-      localStorage.setItem(newKey, localStorage.getItem(oldKey));
+    if (!storage.getItem(newKey) && storage.getItem(oldKey)) {
+      storage.setItem(newKey, storage.getItem(oldKey));
       console.log('[v1.2.0] Migrated state from ' + oldKey + ' -> ' + newKey);
     }
   } catch(e) { console.warn('[v1.2.0] Migration failed:', e); }
@@ -5541,17 +5645,17 @@ function loadState() {
   if (_pc) _pc.style.display = 'none';
 
   try {
-    const s = localStorage.getItem('rpt_assistant_state_template');
+    const s = storage.getItem('rpt_assistant_state_template');
     if (s) {
       const loaded = JSON.parse(s);
-      // Only honor localStorage if it was saved against THIS embedded snapshot.
+      // Only honor storage if it was saved against THIS embedded snapshot.
       // Otherwise the embedded April state stays in effect (prevents stale data from clobbering the snapshot).
       if (loaded && loaded.__seed === EMBEDDED_SEED) {
         if (!loaded.subgroups) loaded.subgroups = [];
         if (loaded.tasks) loaded.tasks.forEach(t => { if (!('subgroupId' in t)) t.subgroupId = null; });
         Object.assign(state, loaded);
-        // Restore cover image from its separate localStorage key
-        const savedCover = localStorage.getItem('rpt_cover_image_odena');
+        // Restore cover image from its separate storage key
+        const savedCover = storage.getItem('rpt_cover_image_odena');
         if (savedCover) state.settings.coverImage = savedCover;
   // v1.2.7: populate Safety override textarea from saved state
   setTimeout(() => {
@@ -5585,24 +5689,24 @@ function loadState() {
     if (osection9Override && state.section9Override) osection9Override.value = state.section9Override;
   }, 100);
       } else {
-        // Round 43: NEVER auto-overwrite localStorage with blank embedded state — that was
+        // Round 43: NEVER auto-overwrite storage with blank embedded state — that was
         // causing silent data loss when __seed went missing. Instead, load the snapshot
         // anyway (most field shapes are forward-compatible) and log a warning. PM can
         // manually click "Reset All Data" in Settings if they really want to wipe.
-        console.warn('[Shaftesbury r43] localStorage snapshot has __seed="' +
+        console.warn('[Shaftesbury r43] storage snapshot has __seed="' +
           (loaded && loaded.__seed) + '" but EMBEDDED_SEED="' + EMBEDDED_SEED +
           '". Loading the snapshot anyway to preserve your data.');
         if (!loaded.subgroups) loaded.subgroups = [];
         if (loaded.tasks) loaded.tasks.forEach(t => { if (!('subgroupId' in t)) t.subgroupId = null; });
         Object.assign(state, loaded);
-        const savedCover = localStorage.getItem('rpt_cover_image_odena');
+        const savedCover = storage.getItem('rpt_cover_image_odena');
         if (savedCover) state.settings.coverImage = savedCover;
         // Re-stamp the seed so subsequent saves match
         state.__seed = EMBEDDED_SEED;
       }
     } else {
-      // First open on this browser — seed localStorage with the embedded state.
-      try { localStorage.setItem('rpt_assistant_state_template', JSON.stringify(state)); } catch(e) {}
+      // First open on this browser — seed storage with the embedded state.
+      try { storage.setItem('rpt_assistant_state_template', JSON.stringify(state)); } catch(e) {}
     }
     if (document.getElementById('s-name')) populateSettings();
     renderAll();
@@ -5627,16 +5731,16 @@ function loadState() {
     }
   } catch(e) {}
   // Restore API key into memory
-  try { const k = localStorage.getItem('rpt_api_key'); if (k) _apiKey = k; } catch(e) {}
+  try { const k = storage.getItem('rpt_api_key'); if (k) _apiKey = k; } catch(e) {}
   updateKeyStatus();
 }
 
-// Round 43: console-callable recovery — pretty-prints current localStorage state.
+// Round 43: console-callable recovery — pretty-prints current storage state.
 // Usage in DevTools: copy(downloadStateBackup()) to clipboard, or window.downloadStateBackup()
 window.downloadStateBackup = function() {
   try {
-    const s = localStorage.getItem('rpt_assistant_state_template');
-    if (!s) { console.warn('[Recovery] localStorage is empty for key rpt_assistant_state_template'); return null; }
+    const s = storage.getItem('rpt_assistant_state_template');
+    if (!s) { console.warn('[Recovery] storage is empty for key rpt_assistant_state_template'); return null; }
     const parsed = JSON.parse(s);
     const pretty = JSON.stringify(parsed, null, 2);
     console.log('[Recovery] State snapshot (' + pretty.length + ' chars). Copy the JSON below or use copy(downloadStateBackup()):');
@@ -5651,19 +5755,19 @@ window.downloadStateBackup = function() {
 function saveState() {
   // Round 43: ALWAYS stamp __seed so next load doesn't treat data as "foreign" and wipe it.
   state.__seed = EMBEDDED_SEED;
-  // Store cover image separately to avoid hitting localStorage 5MB limit
+  // Store cover image separately to avoid hitting storage 5MB limit
   const coverImage = state.settings.coverImage || '';
   if (coverImage) {
-    try { localStorage.setItem('rpt_cover_image_odena', coverImage); } catch(e) {}
+    try { storage.setItem('rpt_cover_image_odena', coverImage); } catch(e) {}
   } else {
-    localStorage.removeItem('rpt_cover_image_odena');
+    storage.removeItem('rpt_cover_image_odena');
   }
   // Save main state without the large image
   const stateToSave = JSON.parse(JSON.stringify(state));
   stateToSave.settings.coverImage = '';
   stateToSave.__seed = EMBEDDED_SEED;  // belt and suspenders
   try {
-    localStorage.setItem('rpt_assistant_state_template', JSON.stringify(stateToSave));
+    storage.setItem('rpt_assistant_state_template', JSON.stringify(stateToSave));
   } catch(e) {
     alert('Warning: Could not save state. Your data may not persist. Try reducing the size of your cover image.');
   }
@@ -6871,7 +6975,7 @@ function saveToNextMonth() {
   state.generated   = {};
 
   // ── Step 6: Save state ────────────────────────────────────────────────────────
-  try { localStorage.setItem('rpt_assistant_state_template', JSON.stringify(state)); } catch(e) {}
+  try { storage.setItem('rpt_assistant_state_template', JSON.stringify(state)); } catch(e) {}
 
   // v1.2.18: Refresh override textareas in the UI to show carried-over content
   // (with month/year already auto-swapped above)
@@ -7346,7 +7450,7 @@ LISA'S WRITING STYLE — established exemplars (WCAR Dec 2024 — Jul 2025)
 The following paragraphs are Lisa Reichart's actual published prose from WCAR monthly
 reports. The Copilot draft MUST replicate her voice patterns when generating sections.
 
-EXEC SUMMARY — Paragraph 0 (opening overview). Begin the executive summary with ONE short paragraph giving a high-level read on the month: overall progress and the project's schedule health. Reference how many tracked activities were completed vs. more than 10% behind and the cumulative SPI if provided, then state why the current pace matters by tying it to the owner's key milestone dates (Substantial Performance and, if set, Ready to Take Over). Close with a brief risk-management note (total risks, how many red, and whether any cost or schedule impact is projected). Keep it factual and let the numbers speak. Then continue with the work-completed paragraph below.
+EXEC SUMMARY — Paragraph 0 (opening overview). Begin the executive summary with ONE short paragraph giving a high-level read on the month: overall progress and the project's schedule health. Reference how many tracked activities were completed vs. more than 10% behind, the cumulative SPI if provided, and whether the project remains on schedule for Substantial Performance. Keep it factual (no editorializing about "healthy/unhealthy"); let the numbers speak. Then continue with the work-completed paragraph below.
 
 EXEC SUMMARY — Paragraph 1 (work completed). Opens with either:
   "Work completed in [month] includes ..."
@@ -7626,7 +7730,7 @@ Additional commentary: optional 1-2 paragraphs (cash flow timing notes, billing 
 }
 
 
-// Round 53: Start New Project — wipes ALL localStorage keys used by this tool so the new
+// Round 53: Start New Project — wipes ALL storage keys used by this tool so the new
 // project starts with a truly blank Template. PMs use this when porting the Template to a
 // brand new job (not to be confused with Reset for New Month, which preserves carry-forward
 // fields within the same project).
@@ -7651,11 +7755,11 @@ function startNewProject() {
               'This cannot be undone. EXPORT YOUR DATA BACKUP FIRST if you want to keep this project\'s state.\n\n' +
               'Continue and start a brand new project?';
   if (!confirm(msg)) return;
-  try { localStorage.removeItem('rpt_assistant_state_template'); } catch(e) {}
-  try { localStorage.removeItem('rpt_cover_image_odena'); } catch(e) {}
+  try { storage.removeItem('rpt_assistant_state_template'); } catch(e) {}
+  try { storage.removeItem('rpt_cover_image_odena'); } catch(e) {}
   // Round 54: belt-and-suspenders — also wipe any other storage keys this tool may have written
   // historically (legacy snapshots, debug keys, future fields we don't know about yet).
-  try { localStorage.clear(); } catch(e) {}
+  try { storage.clear(); } catch(e) {}
   location.reload();
 }
 // Legacy alias — kept so the danger-styled Reset All Data button still works.
@@ -7672,8 +7776,8 @@ function handleCoverImageUpload(input) {
   reader.onload = function(e) {
     const b64 = e.target.result; // data:image/jpeg;base64,...
     state.settings.coverImage = b64;
-    // Save image immediately to its own localStorage key
-    try { localStorage.setItem('rpt_cover_image_odena', b64); } catch(e) {
+    // Save image immediately to its own storage key
+    try { storage.setItem('rpt_cover_image_odena', b64); } catch(e) {
       alert('Image may be too large for browser storage. Try a smaller image (under 1MB).');
     }
     saveState();
